@@ -110,7 +110,7 @@ input[type=range]{width:100%;accent-color:var(--fg);height:30px;margin:0;display
 #guest{position:relative;z-index:6;width:min(420px,calc(100% - 32px));margin:0 auto 28px;text-align:center}#gsay{margin:12px 0 0;font-size:15px;font-weight:600;text-shadow:0 1px 14px var(--glow)}#gown{display:inline-flex;align-items:center;margin-top:14px;padding:10px 22px;border-radius:26px;background:var(--fg);color:var(--bg);text-decoration:none;font-weight:650}
 .guest main{min-height:0!important;padding-bottom:0!important}.guest .stage{min-height:0!important}.guest .wheel{width:min(100%,max(260px,calc(100vh - 372px)))!important;margin-bottom:26px}.guest.gspin .wheel{width:min(100%,max(260px,calc(100vh - 436px)))!important;margin-bottom:96px}.guest:not(.gspin) #spin{display:none!important}.guest #back,.look #back,.guest #drop,.look #drop,.guest:not(.gspin) #again,.guest.over .wheel #spin{display:none!important}.guest #hub{cursor:default}
 #toast{position:fixed;z-index:20;left:24px;bottom:24px;background:#fff;color:#0b0b0d;padding:12px 18px;border-radius:14px;width:max-content;max-width:calc(100% - 32px);text-align:center;box-shadow:0 6px 30px rgba(0,0,0,.4)}
-#back{position:fixed;z-index:12;right:20px;top:18px}#back.pen{width:44px;padding:0;background:var(--box);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}#back.pen:hover{background:var(--hov)}#back.pen svg{width:20px;height:20px}
+#back{position:fixed;z-index:12;right:20px;top:18px}#back.pen{width:44px;padding:0;background:var(--box);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}#back.pen:hover{background:var(--hov)}#back.pen svg{width:20px;height:20px}#okd{position:fixed;z-index:12;right:72px;top:18px;height:44px;margin:0;display:flex;align-items:center;gap:6px;font-weight:650;font-size:16px;color:var(--fg)}#okd svg{width:18px;height:18px}.hm #okd{display:none}.kept #spin{padding-left:30px;padding-right:30px;white-space:nowrap;width:max-content}
 [hidden]{display:none!important}
 .pv .fonts,.pv #panel,.pv #dock,.pv #addp,.pv #hf0,.pv .top button:not(.logo){display:none}
 .pv main{grid-template-columns:minmax(0,1fr);padding:0 20px 40px}.pv .name{transition:none;background:none;border:0;backdrop-filter:none;-webkit-backdrop-filter:none;padding:0;pointer-events:none;width:100%}
@@ -169,6 +169,7 @@ input[type=range]{width:100%;accent-color:var(--fg);height:30px;margin:0;display
   </aside>
 </main>
 <nav id="dock" class="glass" aria-label="Customize"></nav>
+<p id="okd" role="status" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg>Saved</p>
 <button id="back" class="pen" aria-label="Edit this wheel" title="Edit" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1-4.500L16.200 4.300a2 2 0 0 1 2.800 0l.7.7a2 2 0 0 1 0 2.800L8.500 19zM14 6.500l3.500 3.500"/></svg></button>
 <div id="cp" role="dialog" aria-label="Pick a color" hidden><div id="cpsv" tabindex="0" role="slider" aria-label="Shade. Use the arrow keys." aria-valuenow="0"><i id="cpdot"></i></div><input type="range" id="cphue" min="0" max="359" aria-label="Color"><div class="cprow"><i id="cpnow"></i><input id="cphex" maxlength="7" spellcheck="false" aria-label="Color code"><button id="cpdel">Remove</button><button id="cpok" class="go">Done</button></div></div>
 <dialog id="saver" aria-labelledby="svh"><button id="svx" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
@@ -188,10 +189,10 @@ input[type=range]{width:100%;accent-color:var(--fg);height:30px;margin:0;display
 <section id="guest" hidden aria-label="Live wheel"><p id="gsay" role="status"></p><a class="b" id="gown" href="./" hidden>Make your own wheel</a></section>
 <div id="toast" role="status" hidden></div>
 
-<script src="scene.js?v=43"></script>
-<script src="themes.js?v=43"></script>
-<script src="app.js?v=43"></script>
-<script src="qrcode.js?v=43"></script>
-<script src="net.js?v=43"></script>
+<script src="scene.js?v=44"></script>
+<script src="themes.js?v=44"></script>
+<script src="app.js?v=44"></script>
+<script src="qrcode.js?v=44"></script>
+<script src="net.js?v=44"></script>
 </body>
 </html>
