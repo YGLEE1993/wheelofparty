@@ -59,6 +59,8 @@ async function home(on = true) {
 }
 // after every save, the wheel shows up first among the others; Saved is said for two seconds
 async function landed() { $('won').hidden = true; await home(); const p = $('hsay'), then = p.textContent; p.textContent = 'Saved'; setTimeout(() => { if (p.textContent === 'Saved') p.textContent = then; }, 2000); }
+// a quick tap is too short to see the press, so the logo always finishes its spring
+$('hbtn').addEventListener('click', () => { if (!matchMedia('(prefers-reduced-motion: reduce)').matches) $('hbtn').animate([{ transform: 'scale(.86)' }, { transform: 'scale(1.13)', offset: .32 }, { transform: 'scale(.96)', offset: .58 }, { transform: 'scale(1.03)', offset: .8 }, { transform: 'scale(1)' }], { duration: 560, easing: 'ease-out' }); });
 $('hbtn').onclick = () => { if (app.sent) { location.href = document.baseURI; return; } home(!document.body.classList.contains('hm')); };
 $('hnew').onclick = () => { home(false); if (document.body.classList.contains('pv')) app.preview(false); $('new').click(); };
 addEventListener('keydown', e => { if (e.key === 'Escape' && document.body.classList.contains('hm') && !document.querySelector('dialog[open]')) home(false); });

@@ -127,12 +127,16 @@ input[type=range]{width:100%;accent-color:var(--fg);height:30px;margin:0;display
 }
 @media(max-width:1120px){.fonts{-webkit-mask:linear-gradient(90deg,#000 calc(100% - 34px),transparent);mask:linear-gradient(90deg,#000 calc(100% - 34px),transparent)}.fonts::after{content:"";flex:0 0 26px}}
 @media(max-width:560px){#addp{font-size:11.5px;padding:2px 7px;gap:3px;min-height:26px;top:60%}#addp svg{width:14px;height:14px}.logo span,#new{display:none}.top{gap:5px}.top button:not(.logo){padding:8px 10px;font-size:15px}#save{min-width:66px}.logo img{width:56px;height:56px;margin:0}h1{font-size:44px;height:64px;padding:0 6px}}
+/* tablets held upright: the open panel sits below the wheel, never on it */
+@media(min-width:561px) and (max-width:900px) and (min-height:900px){#panel{height:max(304px,calc(100vh - 862px))}body:not(.pv,.guest) .wheel{width:min(90%,560px,calc(100vh - 606px))}}
 @media(prefers-reduced-motion:reduce){#spin{transition:none}#won{animation:none}}
 #grain{position:fixed;inset:-200px;pointer-events:none;mix-blend-mode:overlay;opacity:.3;animation:film .8s steps(1) infinite}#grain[hidden]{display:none}@keyframes film{0%{transform:translate(0,0)}12%{transform:translate(-91px,47px)}25%{transform:translate(63px,-118px)}37%{transform:translate(-37px,-73px)}50%{transform:translate(142px,29px)}62%{transform:translate(-128px,-31px)}75%{transform:translate(21px,133px)}87%{transform:translate(97px,-59px)}}@media (prefers-reduced-motion:reduce){#grain{animation:none}}
 .wait main{visibility:hidden}.top button{white-space:nowrap;flex:none}#live.on::before{content:"";width:8px;height:8px;border-radius:50%;background:#ff4d5e;flex:none}#live{gap:6px}#liver .row button{white-space:nowrap;flex:1 1 auto;padding-left:14px;padding-right:14px}.top .logo{border:0;gap:0;background:none!important;padding:0;min-height:0;border-radius:16px;justify-content:flex-start;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
 #home{position:relative;z-index:3;width:min(1080px,100%);margin:0 auto;padding:26px 20px 60px}#home[hidden]{display:none}#home h2{margin:0;font:700 clamp(38px,6vw,64px)/1.02 Archivo,sans-serif;font-stretch:118%;letter-spacing:-.04em}#hsay{margin:8px 0 24px;color:var(--dim);font-weight:600}.hm main,.hm #dock,.hm #back,.hm .top button:not(#hbtn){display:none}
 #hlist{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));gap:14px}#hlist li>button:first-child{min-height:190px;height:100%;border-radius:26px;padding:20px 66px 18px 22px}#hlist .bin{top:14px;right:14px}#hlist #hnew{align-items:center;justify-content:center;gap:10px;padding:20px;font-size:18px;background:var(--box);border:1.5px solid var(--line);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}#hlist #hnew:hover{background:var(--hov)}#hnew svg{width:46px;height:46px}
 #sharer{width:min(460px,calc(100vw - 28px));padding:24px;border:1px solid var(--line);border-radius:24px;background:var(--sheet);color:var(--fg);box-shadow:0 24px 80px rgba(0,0,0,.5)}#sharer::backdrop{background:rgba(8,7,12,.6)}#sharer h2{margin:4px 50px 16px 0;font:680 25px/1.15 Archivo,sans-serif;font-stretch:114%;letter-spacing:-.03em}#shimg{display:block;width:100%;aspect-ratio:1200/630;border-radius:18px}#shsay{margin:12px 0 16px;color:var(--dim);font-size:15px}#sharer .x{position:absolute;right:18px;top:18px;width:44px;padding:0}#sharer .x svg{width:20px;height:20px}#shgo{width:100%;min-height:52px;border-radius:26px}#shgo[hidden]{display:none}#shlive{width:100%;margin-top:8px}
+/* the logo stays still, but springs under a finger or a mouse */
+#hbtn{transform-origin:29px 50%;-webkit-tap-highlight-color:transparent;touch-action:manipulation;transition:transform .5s cubic-bezier(.3,2.6,.5,1)}#hbtn:active{transform:scale(.88);transition:transform .09s ease-out}@media(hover:hover){#hbtn:hover:not(:active){transform:scale(1.07)}}@media(prefers-reduced-motion:reduce){#hbtn,#hbtn:active,#hbtn:hover:not(:active){transform:none;transition:none}#hbtn:hover,#hbtn:active{opacity:.75}}
 @media(max-width:400px){.top:has(#live.on) button:not(.logo){padding-left:7px;padding-right:7px}}
 @media(max-width:359px){.top:has(#live.on) #undo,#live:not(.on){display:none}}
 @media(max-width:560px){#home{padding-top:12px}#hlist li>button:first-child{min-height:150px}#hlist #hnew{min-height:120px}}
@@ -189,10 +193,10 @@ input[type=range]{width:100%;accent-color:var(--fg);height:30px;margin:0;display
 <section id="guest" hidden aria-label="Live wheel"><p id="gsay" role="status"></p><a class="b" id="gown" href="./" hidden>Make your own wheel</a></section>
 <div id="toast" role="status" hidden></div>
 
-<script src="scene.js?v=46"></script>
-<script src="themes.js?v=46"></script>
-<script src="app.js?v=46"></script>
-<script src="qrcode.js?v=46"></script>
-<script src="net.js?v=46"></script>
+<script src="scene.js?v=47"></script>
+<script src="themes.js?v=47"></script>
+<script src="app.js?v=47"></script>
+<script src="qrcode.js?v=47"></script>
+<script src="net.js?v=47"></script>
 </body>
 </html>
