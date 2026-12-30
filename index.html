@@ -8,10 +8,10 @@
 <link rel="icon" type="image/svg+xml" href="art/icon.svg">
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amarante&family=Archivo:wdth,wght@62..125,400..900&family=Bitcount+Prop+Double:ELSH,wght@0..100,600&family=Libre+Baskerville&family=Manrope:wght@700&family=Montserrat:wght@600&family=Pinyon+Script&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amarante&family=Archivo:wdth,wght@62..125,400..900&family=Bitcount+Prop+Double:ELSH,wght@0..100,200..600&family=Libre+Baskerville&family=Manrope:wght@700&family=Montserrat:wght@600&family=Pinyon+Script&display=swap">
 <style>
-:root{--fg:#fff;--bg:#0b0b0d;--dim:rgba(255,255,255,.78);--line:rgba(255,255,255,.2);--btn:rgba(255,255,255,.12);--hov:rgba(255,255,255,.22);--glass:rgba(12,10,16,.58);--field:rgba(0,0,0,.28);--sheet:#0f0e12;--glow:rgba(0,0,0,.6);--pill:rgba(24,22,32,.42);--sel:rgba(255,255,255,.2);--ring:rgba(255,255,255,.62);--dock:88px}
-.light{--fg:#0b0b0d;--bg:#fff;--dim:rgba(11,11,13,.76);--line:rgba(11,11,13,.2);--btn:rgba(11,11,13,.08);--hov:rgba(11,11,13,.16);--glass:rgba(255,255,255,.62);--field:rgba(255,255,255,.6);--sheet:#fbfafc;--glow:rgba(255,255,255,.85);--pill:rgba(255,255,255,.5);--sel:rgba(255,255,255,.9);--ring:rgba(11,11,13,.6)}
+:root{--fg:#fff;--bg:#0b0b0d;--dim:rgba(255,255,255,.78);--line:rgba(255,255,255,.2);--btn:rgba(255,255,255,.12);--hov:rgba(255,255,255,.22);--glass:rgba(12,10,16,.58);--field:rgba(0,0,0,.28);--sheet:#0f0e12;--box:rgba(255,255,255,.13);--glow:rgba(0,0,0,.6);--pill:rgba(24,22,32,.42);--sel:rgba(255,255,255,.2);--ring:rgba(255,255,255,.62);--dock:88px}
+.light{--fg:#0b0b0d;--bg:#fff;--dim:rgba(11,11,13,.76);--line:rgba(11,11,13,.2);--btn:rgba(11,11,13,.08);--hov:rgba(11,11,13,.16);--glass:rgba(255,255,255,.62);--field:rgba(255,255,255,.6);--sheet:#fbfafc;--box:rgba(255,255,255,.42);--glow:rgba(255,255,255,.85);--pill:rgba(255,255,255,.5);--sel:rgba(255,255,255,.9);--ring:rgba(11,11,13,.6)}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}html{scrollbar-width:none}html::-webkit-scrollbar{display:none}
 body{margin:0;color-scheme:dark;background:#0b0b0d;color:var(--fg);font:500 16px/1.4 Archivo,system-ui,sans-serif;overflow-x:clip}
@@ -28,13 +28,13 @@ button:hover,.b:hover{background:var(--hov)}button:active{transform:translateY(1
 .logo img{width:58px;height:58px;margin:0 8px 0 0}.logo .d,.light .logo .l{display:none}.light .logo .d{display:block;filter:contrast(1.45) brightness(.6)}
 .top button:not(.go){background:var(--pill);border-color:color-mix(in srgb,var(--fg) 34%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}.top button:not(.go):hover{background:var(--hov)}
 main{position:relative;display:grid;grid-template-columns:minmax(0,1fr) 364px;gap:28px;padding:0 calc(var(--dock) + 14px) 28px 28px;min-height:calc(100% - 80px)}
-.stage{display:grid;justify-items:center;align-content:start;gap:44px}
-.name{width:min(100%,720px);padding:14px 0 0;text-align:center;position:relative;z-index:4}
-h1{font-size:clamp(40px,5vw,76px);height:clamp(54px,6.200vw,94px);line-height:1.06;align-content:center;text-wrap:balance;overflow-wrap:anywhere;margin:0 0 18px;padding:0 16px;border-radius:16px;cursor:text;font-weight:400;letter-spacing:-.025em}
-h1:empty::before{content:"Untitled Wheel"}h1:empty:focus::before{content:"\200b"}h1:hover{background:var(--btn)}h1:focus-visible{outline:2px solid var(--line);outline-offset:-2px;background:var(--btn)}
+.stage{display:grid;justify-items:center;align-content:start;gap:38px}
+.name{width:min(100%,720px);padding:10px 12px 14px;background:var(--box);border:1.5px solid var(--line);border-radius:10px;transition:background .15s,border-color .15s;text-align:center;position:relative;z-index:4}
+h1{font-size:clamp(40px,5vw,76px);height:clamp(54px,6.200vw,94px);line-height:1.06;align-content:center;text-wrap:balance;overflow-wrap:anywhere;margin:0 0 12px;padding:0 16px;cursor:text;font-weight:400;letter-spacing:-.025em}
+h1:empty::before{content:"Untitled Wheel"}h1:empty:focus::before{content:"\200b"}h1:focus-visible{outline:0}.name:hover{border-color:color-mix(in srgb,var(--ring) 55%,transparent)}.name:has(h1:focus){background:transparent;border-color:var(--ring)}
 .fonts{display:flex;gap:6px;overflow-x:auto;padding:2px;scrollbar-width:none;justify-content:safe center}
 .fonts button{flex:none;font-size:17px;line-height:1;padding:4px 15px;white-space:nowrap;background:var(--pill)}.fonts button:hover{background:var(--hov)}
-.fonts button[aria-pressed=true]{background:var(--sel);border-color:var(--ring)}
+.fonts [data-font=Digital]{font-weight:250!important;letter-spacing:.05em!important;font-variation-settings:'ELSH' 50!important}.fonts button[aria-pressed=true]{background:var(--sel);border-color:var(--ring)}
 .wheel{position:relative;z-index:2;margin-bottom:84px;width:min(100%,max(300px,calc(100vh - 388px)));aspect-ratio:1}
 .wheel canvas{width:100%;height:100%;display:block;cursor:pointer;border-radius:50%}
 #hub{position:absolute;left:50%;top:50%;width:25%;height:25%;transform:translate(-50%,-50%);border-radius:50%;padding:0;border:0;min-height:0;background:#17171a;overflow:hidden}
@@ -61,7 +61,7 @@ small{font-size:13px;color:var(--dim);display:block}
 ol{margin:0;padding-left:28px}ol li{padding:4px 0}
 #dock{position:fixed;z-index:8;right:0;top:80px;width:var(--dock);display:grid;border-radius:10px 0 0 10px;border-right:0;overflow:hidden}
 #dock button{background:none;border:0;border-radius:0;display:grid;justify-items:center;align-content:center;gap:7px;padding:10px 2px;height:92px;font-size:14px;line-height:1.1;font-weight:500}
-#dock button:hover,#dock button[aria-expanded=true]{background:var(--hov)}
+#dock button:hover{background:var(--btn)}#dock button[aria-expanded=true]{background:var(--sel);box-shadow:inset 0 0 0 2px var(--ring)}#dock button:first-child{border-radius:9px 0 0 0}#dock button:last-child{border-radius:0 0 0 9px}
 #dock .o{width:42px;height:42px;border-radius:50%;box-shadow:0 0 0 1.500px var(--fg);background:#0b0b0d center/cover}#dock svg{width:30px;height:30px}
 .ic{width:44px;padding:0;flex:none}.ic svg{width:22px;height:22px}
 .sub{margin-bottom:14px}.chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 -16px 12px;padding:2px 28px 2px 16px;-webkit-mask:linear-gradient(90deg,transparent,#000 14px calc(100% - 30px),transparent);mask:linear-gradient(90deg,transparent,#000 14px calc(100% - 30px),transparent)}h3{font-size:15px;line-height:1.3;margin:18px 0 10px;font-weight:700}.chips+h3{margin-top:4px}.hrow{display:flex;align-items:center;justify-content:space-between;gap:10px}.hrow h3{margin:0}.hrow button{font-size:14px;min-height:40px;padding:4px 14px}.hrow+.grid{margin-top:12px}.chips button{flex:none;min-height:40px;padding:4px 14px;font-size:14px}
@@ -88,7 +88,7 @@ input[type=range]{width:100%;accent-color:var(--fg);height:30px;margin:0;display
 .vis{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}.drop:has(+ :focus-visible){outline:3px solid var(--fg)}
 .shot{position:relative;display:block;cursor:pointer;border-radius:8px;overflow:hidden}.shot img{width:100%;max-height:180px;object-fit:cover;object-position:top;display:block;transition:filter .2s}.shot:hover img{filter:brightness(.82)}.shot span{position:absolute;right:10px;bottom:10px;display:flex;align-items:center;gap:6px;background:#fff;color:#0b0b0d;font-size:13px;font-weight:700;padding:5px 11px;border-radius:20px;box-shadow:0 2px 10px rgba(0,0,0,.35)}.shot svg{width:16px;height:16px}
 .pal{display:flex;height:34px;border-radius:8px;overflow:hidden}.pal i{flex:1}
-#t-names{flex:1;display:flex;flex-direction:column;gap:10px}#t-names textarea{flex:1;min-height:150px;border-color:transparent;border-radius:16px;padding:12px 18px;font-size:17px;line-height:1.95}#t-names textarea:focus-visible{outline:0;border-color:var(--ring)}
+#t-names{flex:1;display:flex;flex-direction:column;gap:10px}#t-names textarea{flex:1;min-height:150px;border-color:transparent;border-radius:16px;padding:12px 18px;font-size:17px;line-height:1.95}#t-names textarea{background:var(--box)}#t-names textarea:hover{border-color:color-mix(in srgb,var(--ring) 55%,transparent)}#t-names textarea:focus-visible{outline:0;border-color:var(--ring);background:transparent}input[type=text]:focus-visible{outline:0;border-color:var(--ring)}
 .nh{display:flex;gap:6px;align-items:center}.nh b{margin-right:auto;padding-left:4px;font-size:15px;white-space:nowrap}.nh button{padding:4px 16px;font-size:15px}
 .pv .logo span,body:has(#saver[open]) .logo span{display:none}#saver .mk{display:block;width:64px;height:64px;margin:-6px 0 10px -4px}#saver .mk.d,.light #saver .mk.l{display:none}.light #saver .mk.d{display:block;filter:contrast(1.45) brightness(.6)}
 #saver{width:min(400px,calc(100vw - 28px));padding:26px;border:1px solid var(--line);border-radius:24px;background:var(--sheet);color:var(--fg);box-shadow:0 24px 80px rgba(0,0,0,.5)}#saver::backdrop{background:rgba(8,7,12,.6)}#saver h2{margin:0 44px 8px 0;font:680 25px/1.15 Archivo,sans-serif;font-stretch:114%;letter-spacing:-.03em}#saver p{margin:0 0 18px;color:var(--dim);font-size:15px;overflow-wrap:anywhere}#saver input{border-radius:16px;padding:14px 16px;margin-bottom:12px}#saver form>.go{width:100%;min-height:52px;border-radius:26px}#svx{position:absolute;right:18px;top:18px;width:44px;padding:0}#svx svg{width:20px;height:20px}#sverr{margin:12px 0 0!important;color:var(--fg)!important;font-weight:600}#sverr:empty{display:none}#svback{width:100%;margin-top:8px;background:none}#code{font-size:24px;letter-spacing:.3em;text-align:center}
@@ -102,13 +102,13 @@ input[type=range]{width:100%;accent-color:var(--fg);height:30px;margin:0;display
 #back{position:fixed;z-index:12;right:20px;top:14px}
 [hidden]{display:none!important}
 .pv .fonts,.pv #panel,.pv #dock,.pv #addp,.pv .top button{display:none}
-.pv main{grid-template-columns:minmax(0,1fr);padding:0 20px 40px}.pv .name{background:none;border:0;backdrop-filter:none;-webkit-backdrop-filter:none;padding:0;pointer-events:none;width:100%}
+.pv main{grid-template-columns:minmax(0,1fr);padding:0 20px 40px}.pv .name{transition:none;background:none;border:0;backdrop-filter:none;-webkit-backdrop-filter:none;padding:0;pointer-events:none;width:100%}
 .pv h1{font-size:clamp(44px,6vw,84px);height:clamp(72px,7.200vw,104px)}.pv .wheel{width:min(100%,max(300px,calc(100vh - 352px)))}
 @media(min-width:901px) and (max-width:1120px){main{grid-template-columns:minmax(0,1fr) 316px;gap:18px;padding-left:18px}}
 @media(max-width:900px){
-/* the winner has a small screen to itself; the open panel comes back when the box closes */body:has(#won:not([hidden])) #panel{visibility:hidden}
+/* the winner has a small screen to itself; the open panel comes back when the box closes */body:has(#won:not([hidden])) #panel{visibility:hidden}#won{top:53%}
  main{display:block;padding:0 16px 110px}.top{padding:8px 12px;gap:6px;height:60px}.top button{padding:8px 14px}
- .stage{gap:28px}.name{padding-top:6px}h1{margin-bottom:12px}.wheel{width:min(90%,560px,max(280px,calc(100vh - 400px)))}
+ .stage{gap:28px}.name{padding:6px 8px 10px}h1{margin-bottom:8px}.wheel{width:min(90%,560px,max(280px,calc(100vh - 400px)))}
  #dock{inset:auto 0 0;width:auto;border-radius:12px 12px 0 0;border-width:1px 0 0;grid-template-columns:repeat(5,1fr);padding-bottom:env(safe-area-inset-bottom,0px)}
  #dock button{height:72px;padding:6px 0;gap:5px;font-size:13px}#dock .o{width:32px;height:32px}#dock svg{width:26px;height:26px}
  .tune{position:static} #panel{position:fixed;inset:auto 0 72px;margin:auto;width:min(100%,560px);height:min(350px,41vh);border-radius:16px 16px 0 0;background:var(--sheet)}

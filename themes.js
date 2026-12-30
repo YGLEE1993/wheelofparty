@@ -12,11 +12,11 @@ const KIND = {
   home: `vec2 v=u;v.x+=.12*(n(vec2(u.x*1.8+t*.035,u.y*2.+t*.02))-.5);vec3 k=mix(c1,c2,smoothstep(.34,.12,v.x)*.9+.55*smoothstep(.72,.95,v.x));k=mix(k,c3,exp(-pow((v.x-.56-.05*sin(t*.06))*4.6,2.)));vec2 o=(u-vec2(.02+.04*sin(t*.05),.66))*vec2(2.6,3.2);k=mix(k,lA,.8*exp(-dot(o,o)));
    float y=u.y+.16*(n(vec2(u.x*2.4-t*.03,t*.04))-.5);c=mix(c0,k,pow(smoothstep(.3,1.12,y),1.35));`,
   // the opening look: slow colored stage lights with printed dots and fine lines drifting through them
-  lights: `vec2 k=R/min(R.x,R.y),v=p+.22*(vec2(n(p*1.3+t*.04),n(p*1.3+9.-t*.035))-.5),o;c=mix(c0,c1,.12+.8*smoothstep(.3,.8,n(v*1.25+vec2(t*.03,3.))));
-   o=v-(vec2(.1+.05*sin(t*.07),.98)-.5)*k;c=mix(c,c2,.8*exp(-dot(o,o)*3.4));o=v-(vec2(.44+.05*cos(t*.06),.2+.06*sin(t*.08))-.5)*k;c=mix(c,mix(c2,c3,.7),.85*exp(-dot(o,o)*4.6));o=v-(vec2(.41+.04*cos(t*.06),.3)-.5)*k;c=mix(c,lC,.55*exp(-dot(o,o)*17.));
-   o=v-(vec2(.93,.56+.07*sin(t*.05))-.5)*k;c=mix(c,lA,.72*exp(-dot(o,o)*7.));o=v-(vec2(.68,.02)-.5)*k;c=mix(c,c2,.6*exp(-dot(o,o)*5.));o=v-(vec2(.72+.04*sin(t*.06),.95)-.5)*k;c=mix(c,c1*1.25,.7*exp(-dot(o,o)*6.));c*=.62+.6*n(v*1.7+vec2(5.,t*.03));
-   for(int i=0;i<6;i++){float j=float(i);vec2 b=(h2(vec2(j,4.))-.5)*k*1.05+.03*vec2(sin(t*.09+j*2.),cos(t*.07+j));float r=.05+.075*h(vec2(j,9.)),d=length(p-b);c+=mix(c3,lA,h(vec2(j,2.)))*.1*smoothstep(r,r*.8,d)*(.6+.4*smoothstep(r*.3,r,d));}
-   float fine=smoothstep(.35,.8,S),m=smoothstep(.42,.68,n(v*1.5+vec2(21.,t*.02)))*fine,l=.5+.5*sin((q.x*.5+q.y+46.*sin(q.x/330.+t*.03)+30.*sin(q.y/260.))/2.3);c*=1.-.42*m*l;m=smoothstep(.46,.7,n(v*1.6+vec2(-t*.02,44.)))*fine;c*=mix(1.,.66+.62*smoothstep(.42,.2,length(fract(q/7.)-.5)),m);g=1.4;`,
+  lights: `vec2 k=R/min(R.x,R.y),sd=vec2(a.y*3.7,a.y*1.9),v=p+.22*(vec2(n(p*1.3+t*.04),n(p*1.3+9.-t*.035))-.5),o;c=mix(c0,c1,.12+.8*smoothstep(.3,.8,n(v*1.25+sd+vec2(t*.03,3.))));
+   float fl=step(.5,fract(a.y*.5)),up=step(.5,fract(a.y*.25));v=mix(v,vec2(-v.x,v.y),fl);v=mix(v,vec2(v.x,-v.y),up);o=v-(vec2(.1+.05*sin(t*.07),.98)-.5)*k;c=mix(c,c2,.8*exp(-dot(o,o)*3.4));o=v-(vec2(.44+.05*cos(t*.06),.2+.06*sin(t*.08))-.5)*k;c=mix(c,mix(c2,c3,.7),.85*exp(-dot(o,o)*4.6));o=v-(vec2(.41+.04*cos(t*.06),.3)-.5)*k;c=mix(c,lC,.55*exp(-dot(o,o)*17.));
+   o=v-(vec2(.93,.56+.07*sin(t*.05))-.5)*k;c=mix(c,lA,.72*exp(-dot(o,o)*7.));o=v-(vec2(.68,.02)-.5)*k;c=mix(c,c2,.6*exp(-dot(o,o)*5.));o=v-(vec2(.72+.04*sin(t*.06),.95)-.5)*k;c=mix(c,c1*1.25,.7*exp(-dot(o,o)*6.));c*=mix(.16+1.2*smoothstep(.1,.85,n(v*1.5+sd+vec2(5.,t*.03))),1.,day);
+   for(int i=0;i<6;i++){float j=float(i);vec2 b=(h2(vec2(j,4.+a.y))-.5)*k*1.05+.03*vec2(sin(t*.09+j*2.),cos(t*.07+j));float r=.05+.075*h(vec2(j,9.)),d=length(p-b);c+=mix(c3,lA,h(vec2(j,2.)))*.1*smoothstep(r,r*.8,d)*(.6+.4*smoothstep(r*.3,r,d));}
+   float fine=smoothstep(.35,.8,S),m=smoothstep(.42,.68,n(v*1.5+sd+vec2(21.,t*.02)))*fine,l=.5+.5*sin((q.x*.5+q.y+46.*sin(q.x/330.+t*.03)+30.*sin(q.y/260.))/2.3);c*=1.-mix(.42,.07,day)*m*l;m=smoothstep(.46,.7,n(v*1.6+sd+vec2(-t*.02,44.)))*fine;c*=mix(1.,mix(.66,.95,day)+mix(.62,.06,day)*smoothstep(.42,.2,length(fract(q/7.)-.5)),m);g=1.4;`,
   photo: `float k=(R.x/R.y)/(I.x/I.y);vec2 s=k>1.?vec2(1.,1./k):vec2(k,1.);vec2 z=(u-.5)*s/(1.05+.02*sin(t*.09))+.5;c=texture2D(x,vec2(z.x,1.-z.y)).rgb;`,
   mesh: `vec2 v=u-.5;v+=.1*(vec2(n(v*2.2+t*.05),n(v*2.2+9.-t*.04))-.5);c=c0;float k=a.x;
    vec2 o=vec2(.3+.14*sin(t*.11),.3+.12*cos(t*.09));c=mix(c,c1,exp(-dot(v-o,v-o)*k));
@@ -40,7 +40,7 @@ const KIND = {
   foil: `c=c0;float fold=.5+.5*sin(q.x/150.+1.3*sin(q.x/410.)+t*.05);for(int j=0;j<2;j++){float k=float(j),s=j==0?19.:30.;float X=q.x/s+k*17.+.55*sin(q.y/(420.+k*160.)+q.x/300.+t*.22+k*2.);float i=floor(X),f=fract(X)-.5,r=h(vec2(i,k*7.+1.));if(j==0||r>.34){float y=q.y/420.+r*9.-t*.035*(.6+r);float b=n(vec2(i*3.7+k*9.,y*1.5))*.75+.25*n(vec2(i*1.9,y*7.));vec3 v=mix(c0,r>.7?c2:c1,smoothstep(.12,.72,b*.72+fold*.3));v=mix(v,c3,smoothstep(.58,.92,b)*(.22+.36*fold));v*=1.-1.1*f*f+.16*f;float m=aa(abs(f)-.46,.09);c=mix(c,c*(1.-.4*m),step(.5,k));c=mix(c,v,m);}}c*=.74+.4*exp(-dot(p*vec2(.7,1.),p*vec2(.7,1.))*1.2);`,
   glitter: `c=mix(c0,c1,clamp(.5+.55*p.y+.35*(n(q/420.+3.)-.5),0.,1.));for(int j=0;j<3;j++){float s=j==0?2.4:j==1?4.:7.5;vec2 z=mat2(.8,.6,-.6,.8)*q/s+float(j)*31.,i=floor(z),f=fract(z)-.5;float r=h(i),w=pow(.5+.5*sin(t*(.5+r*1.4)+r*80.),j==2?9.:3.);float m=step(j==0?.45:j==1?.72:.965,r)*w*aa(length(f)-.36,.3);c=mix(c,mix(c2,c3,h(i+2.)),m*(j==0?.42:j==1?.6:1.));}`,
   stripe: `float w=a.y;vec2 z=a.x>2.5?vec2((q.x+q.y)*.7071,0.):q;float e=1.2/S/w;float X=smoothstep(-e,e,abs(fract(z.x/w)-.5)-.25),Y=smoothstep(-e,e,abs(fract(z.y/w)-.5)-.25);
-   if(a.x<.5||a.x>2.5)c=mix(c0,c1,X);else if(a.x<1.5){c=mix(c0,c1,(X+Y)*.5);}else c=mix(c0,c1,abs(X-Y));c*=1.+.09*(n(q*vec2(1.1,.22))+n(q*vec2(.22,1.1))-1.);c*=.93+.09*sin(q.x/118.+1.4*n(q/vec2(260.,700.))*2.+t*.05)+.05*n(q/260.);`,
+   if(a.x<.5||a.x>2.5)c=mix(c0,c1,X);else if(a.x<1.5){c=mix(c0,c1,(X+Y)*.5);}else c=mix(c0,c1,abs(X-Y));c*=1.+.05*(n(q*vec2(1.1,.22))+n(q*vec2(.22,1.1))-1.);c*=.97+.05*n(q/320.+t*.03);`,
   // cut paper on a real surface: 0 textured paper, 1 brushed felt, 2 dim room, 3 linen folds
   collage: `c=mix(c0,c1,smoothstep(-.7,.8,p.y*.85+p.x*.25));if(a.x<.5){float e=n(q/2.6)+.6*n(q/6.)+.8*n(q/17.),e2=n((q+vec2(1.2,-1.6))/2.6)+.6*n((q+vec2(1.6,-2.2))/6.)+.8*n((q+vec2(2.6,-3.4))/17.);c*=1.+(e-e2)*.13;c*=.965+.07*fb(q/120.);}
    else if(a.x<1.5){float v=n(mat2(.82,.57,-.57,.82)*q*vec2(.05,.85))+.8*n(mat2(.6,-.8,.8,.6)*q*vec2(.045,.7)+9.);c*=.8+.24*v;c*=.9+.2*fb(q/200.);}
@@ -137,28 +137,21 @@ const SCENE = {
 };
 
 /* id, name, kind, light or dark, group, four colors, wheel colors, settings, motif */
-const LIT = { home: 0, lights: 0, stripe: .42, foil: .5, groovy: .3, hills: .6, mesh: 0, photo: 0, lava: 0, aurora: .3, stars: .5, drape: .55, silk: .6, disco: .5, bokeh: .3, clouds: .25, holo: .3, water: .6 };
-const T = (id, name, kind, mode, group, c, wheel, a = [6, 0, 0, 0], art, dim = 1, light) => ({ id, name, kind, mode, group, c: c.split(' ').map(x => '#' + x), wheel: wheel.split(' ').map(x => '#' + x), a, art, dim, light: (light || (mode === 'light' ? 'ffc2ec c3d0ff fff0b8' : 'ff4f9a 5a4dff ff9d4a')).split(' ').map(x => '#' + x), lit: LIT[kind] ?? .85 });
-const GROUPS = ['Party', 'Glow', 'Fabric', 'Shine', 'Cute', 'Nature', 'Holidays'];
+const LIT = { home: 0, lights: 0, stripe: 0, foil: .5, groovy: .3, hills: .6, mesh: 0, photo: 0, lava: 0, aurora: .3, stars: .5, drape: .55, silk: .6, disco: .5, bokeh: .3, clouds: .25, holo: .3, water: .6 };
+const T = (id, name, kind, mode, group, c, wheel, a = [6, 0, 0, 0], art, dim = 1, light) => ({ id, name, kind, mode, group, c: c.split(' ').map(x => '#' + x), wheel: wheel.split(' ').map(x => '#' + x), a, art, dim, light: (light || (mode === 'light' ? 'ffc2ec c3d0ff fff0b8' : 'ff4f9a 5a4dff ff9d4a')).split(' ').map(x => '#' + x), lit: (LIT[kind] ?? .85) * (light ? 1 : mode === 'light' ? .2 : .45) });
+const GROUPS = ['Glow', 'Party', 'Fabric', 'Shine', 'Cute', 'Nature', 'Holidays'];
 const THEMES = [
   T('home', 'After hours', 'lights', 'dark', 'Glow', '05051f 1b1fb4 7a24c8 e83f9f', '5a40ee f4f0ff e44a9f 17163c 2c86b4', [0, 0, 0, 0], undefined, 1, '1c8196 7a24c8 ff9a6e'),
-  T('nightfall', 'Nightfall', 'home', 'dark', 'Glow', '0f0f11 5b66e0 8a3fe6 c4607f', '6d4fe3 f3f0fb c4607f 26243a 5f86ee', [0, 0, 0, 0], undefined, 1, '3f93b8 5b66e0 c4607f'),
   T('paperchain', 'Paper chains', 'collage', 'dark', 'Party', '2a0f0c 9a4a1c ffffff 000000', 'e4433f fff0d8 f3b53a 4f9d8c e8588a', [2, 0, 0, 0], { s: 'chains', cols: PARTY }, 1, 'ff7a2e e0406a ffc05a'),
-  T('paperparty', 'Paper party', 'collage', 'light', 'Party', 'f3e6d2 fff8ec ffffff 000000', 'f07f8a fffaf0 ffd27a 9ccfbe c3b2f0', [0, 0, 0, 0], { s: 'chains', cols: SOFT, lite: 1 }),
   T('candlelight', 'Birthday candles', 'collage', 'dark', 'Party', '2c2422 5e514b c8641e 000000', 'f58aa0 fff3e0 f3b53a 5fbfa6 c3b2f0', [3, 0, 0, 0], { s: 'candles', cols: ['#f58a90', '#f3b53a', '#6fcab0', '#f5814a', '#c3b2f0', '#c5dc7a', '#f7a8c4', '#8fc4e8'] }, 1, 'ff8a2e ff5a4a ffc05a'),
-  T('starparty', 'Paper stars', 'collage', 'dark', 'Party', '0f2f3c 1f5a63 ffffff 000000', 'f3b53a fff4e0 e4584a 2f8a8a f59aa6', [1, 0, 0, 0], { s: 'scatter', m: 'star', cols: ['#f3b53a', '#ee6a54', '#f7ead2', '#5fb8a8', '#f59aa6'], turn: 1.6, seed: 22, wash: '#1f5a63' }, 1, 'ff9d4a 2fd0c0 ff6a8a'),
-  T('confettiparty', 'Confetti dots', 'collage', 'light', 'Party', 'fdeee6 fffaf4 ffffff 000000', 'f07f8a fffaf0 ffd27a 8fcfbe a9b4f5', [0, 0, 0, 0], { s: 'scatter', m: 'dot', cols: SOFT, seed: 19, k: .9, wash: '#fff4ec' }),
-  T('afterglow', 'Afterglow', 'mesh', 'dark', 'Glow', '1a0716 c22a63 ff6b4a 5b1a6e', 'ff6b4a ffe3d3 c22a63 3d1046 ffb199'),
-  T('peach', 'Peach fizz', 'mesh', 'light', 'Glow', 'ffe6d3 ffb79a ffc7d6 fff3da', 'ff8a6b fff1e4 ffb3c4 ffd9a0 f26a7e', [5, 0, 0, 0]),
-  T('lilac', 'Lilac dream', 'mesh', 'light', 'Glow', 'ece2ff c7b1fb ffd3ea d3e4ff', '9b7df0 f6f0ff ffb9dc c9d8ff 7a5bd6', [5, 0, 0, 0]),
-  T('electric', 'Electric', 'mesh', 'dark', 'Glow', '05071c 1f3bff 7a22e6 0fb5c9', '2f4bff e4e9ff 7a22e6 12c2d4 0d1450', [7, 0, 0, 0]),
-  T('aqua', 'Aqua mist', 'mesh', 'light', 'Glow', 'd9f5f0 8fd9ea c4f0cf e8fbff', '35a9c4 effcfb 8edbc0 bfe6f5 1d7f9c', [5, 0, 0, 0]),
-  T('ember', 'Ember', 'mesh', 'dark', 'Glow', '140504 a82408 f2741a 4a0c22', 'f2741a ffe5c7 a82408 3a0a14 ffb45e', [7, 0, 0, 0]),
-  T('sherbet', 'Sherbet', 'mesh', 'light', 'Glow', 'ffe7b8 ffa9bd ffc48c fbd3f0', 'ff7f9c fff3d6 ffb36b f7b8e4 ffd76b', [5, 0, 0, 0]),
-  T('jade', 'Jade night', 'mesh', 'dark', 'Glow', '03130e 0c6b4a 0a3d4a 8fbf5a', '18a06d e6f6e8 0c4f45 a9cf6e 062a20', [7, 0, 0, 0]),
-  T('grape', 'Grape soda', 'mesh', 'dark', 'Glow', '120722 5a24b0 c33fb4 2b1a78', 'c33fb4 f4e4ff 5a24b0 ff8fd0 1f0f45', [6, 0, 0, 0]),
-  T('pearl', 'Pearl', 'mesh', 'light', 'Glow', 'f8f1ec f1dcdc e9e4f4 fffaf0', 'd9a5a8 ffffff c4b8dc f0dcd2 a88a9c', [5, 0, 0, 0]),
-  T('lava', 'Lava lamp', 'lava', 'dark', 'Glow', '1c0424 4a0b3a ff4d2e ffb23e', 'ff5a36 ffe2b8 8a1a4a ffb23e 2d0a2e'),
+  T('afterglow', 'Afterglow', 'lights', 'dark', 'Glow', '14040f 8a1748 e0355f ff7a4a', 'ff6b4a ffe3d3 c22a63 3d1046 ffb199', [0, 3, 0, 0], undefined, 1, '7a2a9a c22a63 ffb06a'),
+  T('peach', 'Peach fizz', 'lights', 'light', 'Glow', 'ffeadb ffc3a4 ffb0b8 ffd98f', 'ff8a6b fff1e4 ffb3c4 ffd9a0 f26a7e', [0, 5, 0, 0], undefined, 1, 'ffb7d2 ffb0b8 fff3c4'),
+  T('lilac', 'Lilac dream', 'lights', 'light', 'Glow', 'efe7ff c3b0fa f6bfe4 a9c4ff', '9b7df0 f6f0ff ffb9dc c9d8ff 7a5bd6', [0, 9, 0, 0], undefined, 1, 'b8d4ff c3b0fa ffe0f2'),
+  T('electric', 'Electric', 'lights', 'dark', 'Glow', '02041a 1230f0 0a6cff 19d3e6', '2f4bff e4e9ff 7a22e6 12c2d4 0d1450', [0, 11, 0, 0], undefined, 1, '7a22e6 1230f0 8af5ff'),
+  T('aqua', 'Aqua mist', 'lights', 'light', 'Glow', 'dff6f3 8fdcea a8ecc8 7cc4f2', '35a9c4 effcfb 8edbc0 bfe6f5 1d7f9c', [0, 14, 0, 0], undefined, 1, 'c9f3b8 8fdcea f4fff0'),
+  T('ember', 'Ember', 'lights', 'dark', 'Glow', '100302 8a1c06 e0480e ffa02e', 'f2741a ffe5c7 a82408 3a0a14 ffb45e', [0, 17, 0, 0], undefined, 1, '8a0c34 a82408 ffdc8a'),
+  T('jade', 'Jade night', 'lights', 'dark', 'Glow', '010f0a 06563a 0a8f64 7fd06a', '18a06d e6f6e8 0c4f45 a9cf6e 062a20', [0, 21, 0, 0], undefined, 1, '0a5a74 0c6b4a e2f59a'),
+  T('grape', 'Grape soda', 'lights', 'dark', 'Glow', '0c0420 3f1a9c 8a2be0 f25bc4', 'c33fb4 f4e4ff 5a24b0 ff8fd0 1f0f45', [0, 26, 0, 0], undefined, 1, '3a4bff 5a24b0 ffc2e6'),
 
   T('velvet', 'Red velvet', 'drape', 'dark', 'Fabric', '1a0206 7d0c1a c93a42 000000', 'a81324 f6e6d8 4a0610 d9a55a 1f0206', [.5, 0, 0, 0]),
   T('silk', 'Pink silk', 'silk', 'light', 'Fabric', 'e58aa8 fbc3d2 fff1f4 000000', 'e0588a fff0f4 f5a3bd a82a5c ffd3df', [.75, 330, 14, 3.1]),
@@ -168,51 +161,33 @@ const THEMES = [
   T('lavender', 'Lavender satin', 'silk', 'light', 'Fabric', 'a897d8 d9cdf6 fbf8ff 000000', '8168c8 f6f2ff c4b2f0 5c479c e4daff', [.75, 340, 15, 19.6]),
   T('emerald', 'Emerald silk', 'silk', 'dark', 'Fabric', '021510 0b5540 7fd1ac 000000', '0f7355 eaf6ec 063226 c9a85a 5fb893', [.45, 340, 16, 25.3]),
   T('champagne', 'Champagne drape', 'drape', 'light', 'Fabric', 'cbb18e f0dfc4 fffaf0 000000', 'c29a5e fff8ea e4caa0 8f6c3c f3e2c4', [.5, 0, 0, 0], 0, .97),
-  T('paper', 'Crumpled paper', 'paper', 'light', 'Fabric', 'd9d2c5 faf6ee ffffff 000000', '1b1a18 f8f3e8 e2553d d9cdb8 f0b43c', [.5, 0, 0, 0]),
 
   T('mirror', 'Disco lights', 'disco', 'dark', 'Shine', '0e0a1e 2c1d4e dfe6ff ffb6e2', '6b5bd0 f2f0ff 2a1c4c f0b3dc a9b8f0'),
-  T('tinsel', 'Pink foil', 'foil', 'dark', 'Shine', '7a1240 e2558e f58a6a ffe0e6', 'f0508e fff0ec ffa268 9c1f55 ffd0dc', [0, 0, 0, 0], 0, .9),
+  T('tinsel', 'Pink foil', 'foil', 'dark', 'Shine', '7a1240 e2558e f58a6a ffe0e6', 'f0508e fff0ec ffa268 9c1f55 ffd0dc', [0, 0, 0, 0], 0, .9, 'ff4f94 ff7ab0 ffc0a8'),
   T('goldtinsel', 'Gold foil', 'foil', 'dark', 'Shine', '52320e c98f3a e2b25c fff0cc', 'dca23c fff6de 7a5012 f3d48c 2f1d06', [0, 0, 0, 0], 0, .84, 'ffb03a ff8a3a ffd98a'),
   T('silverfoil', 'Silver foil', 'foil', 'light', 'Shine', '8d92a4 c9cddb dfe0ee ffffff', '7f88a4 ffffff c3c8da 484e66 e8eaf4'),
-  T('silver', 'Silver glitter', 'glitter', 'light', 'Shine', 'cfd2da e8eaef ffffff b4b9c8', '8f97ab ffffff c9cedb 4a5064 e9ebf2'),
-  T('rose', 'Rose glitter', 'glitter', 'light', 'Shine', 'eeb4bf f8d2d6 fff4f2 d98a9c', 'd0687f fff3f3 f0aebb 96394f fad5da'),
   T('stardust', 'Stardust', 'glitter', 'dark', 'Shine', '07070d 171829 7f8cc4 ffffff', '20223a eceefa 6572b0 b4bde6 0e0f1c'),
   T('opal', 'Opal', 'holo', 'light', 'Shine', 'e6e2fb cfe6fb f9d8ee dff5e8', 'a493ec ffffff f5b5dc a9dcf0 c6efd8'),
   T('chrome', 'Liquid chrome', 'silk', 'dark', 'Shine', '08080a 8c8f98 ffffff 000000', '111114 f3f3f6 6a6c76 c2c4cc 2f3036', [1, 230, 8, 31.7], 0, .82),
 
-  T('bows', 'Little bows', 'collage', 'light', 'Cute', 'ffdde6 fff1f3 ffffff 000000', 'f08fae fff3f6 d9587f ffc9d8 a83358', [0, 0, 0, 0], { s: 'scatter', m: 'bow', cols: ['#f08aa8', '#f7b3c6', '#e8688f'], small: 'dot', sc: ['#f7b8c8', '#ffffff'], k: .9, seed: 3 }, 1),
-  T('daisy', 'Daisies', 'collage', 'light', 'Cute', 'bcd8f2 dbecfb ffffff 000000', '6fa8dc ffffff f7cf5a a9cdee 3f78b0', [0, 0, 0, 0], { s: 'scatter', m: 'daisy', cols: [['#ffffff', '#f6bf3c'], ['#fffaf0', '#f2a93a']], seed: 5, wash: '#cfe3f7' }, 1),
-  T('sweetheart', 'Sweethearts', 'collage', 'light', 'Cute', 'ffe8dc fff7f0 ffffff 000000', 'e2475f fff5ee ffb0b8 a81f3a ffd9d2', [0, 0, 0, 0], { s: 'scatter', m: 'heart', cols: ['#ea5a70', '#f79aa8', '#ffc0b4', '#d93a58'], turn: .7, seed: 8, wash: '#fff0e8' }, 1),
-  T('cherries', 'Cherries', 'collage', 'light', 'Cute', 'fdeedb fff8ec ffffff 000000', 'd3263a fff6ea 5f9a55 f6b3ae 8a1424', [0, 0, 0, 0], { s: 'scatter', m: 'cherry', cols: [['#d9293e', '#5f9a55'], ['#e8485a', '#77a85e']], small: 'dot', sc: ['#f2a5a5', '#a9c79a'], turn: .6, seed: 4, wash: '#fff4e6' }, 1),
   T('gingham', 'Gingham', 'stripe', 'light', 'Cute', 'ffffff 8fb6e6 ffffff 000000', '5f92d2 ffffff a9c8ee 2f5c9c dce9f8', [1, 46, 0, 0]),
   T('cabana', 'Cabana stripe', 'stripe', 'light', 'Cute', 'fff6e6 ffb8c4 ffffff 000000', 'f2788e fff8ea ffc6cf c43c58 ffe2b8', [0, 72, 0, 0]),
   T('check', 'Cafe check', 'stripe', 'light', 'Cute', 'f7efdf d8a7c9 ffffff 000000', 'b8669e fbf5e8 e4bcd8 7a3566 f3d9a0', [2, 92, 0, 0]),
   T('groovy', 'Groovy', 'groovy', 'light', 'Cute', 'f6c667 f08a4b e4576b fbe9cf', 'e4576b fdf0da f08a4b 8c2f52 f6c667', [0, 0, 0, 0]),
-  T('sunburst', 'Sunburst', 'groovy', 'light', 'Cute', 'ffcf6b ffdf94 fff6d6 000000', 'f28a2e fff5d6 ffc44d d1522a ffe39c', [1, 18, 0, 0]),
-  T('superstar', 'Superstars', 'collage', 'dark', 'Cute', '2b1270 47249c ffffff 000000', 'ff7ac2 f6f0ff 4a2bb0 ffd15c 21105c', [1, 0, 0, 0], { s: 'scatter', m: 'star', cols: ['#ffcf5c', '#ff86c6', '#8f78f0', '#ff9d6a'], turn: 1.4, seed: 6, wash: '#4a2bb0' }, 1),
-  T('luna', 'Moonlight', 'collage', 'dark', 'Cute', '0d1838 20305e ffffff 000000', 'e9cf8a 16224a f7f0da 5a6cae 2a3a70', [1, 0, 0, 0], { s: 'scatter', m: 'moon', cols: ['#ecd9a0', '#c9d2f2', '#f4e7c4'], small: 'star', sc: ['#f2dfa8', '#dfe6ff'], turn: .8, seed: 12, wash: '#2a3a70' }, 1, '5a7cff 8a5cff ffd08a'),
 
-  T('pool', 'Pool water', 'water', 'light', 'Nature', '6fcfe0 97e2ea c4f5f3 ffffff', '1fa3bd f3fdfc 7fd8dc ff9b7a c9f3f0'),
+  T('pool', 'Pool water', 'water', 'light', 'Nature', '3fbcd8 74d8e6 c8f6f4 ffffff', '1fa3bd f3fdfc 7fd8dc ff9b7a c9f3f0'),
   T('deep', 'Deep sea', 'water', 'dark', 'Nature', '03163a 0a3a78 2f86c4 bfe9ff', '1c68b0 e6f6ff 0a2a58 5fc0dc 04142e'),
   T('cloud', 'Cloud nine', 'clouds', 'light', 'Nature', '86b8ea c9e0f6 e3e8f4 ffffff', '5a98dc ffffff ffc3d2 a9cdf0 ffe2a8'),
   T('sunset', 'Sunset sky', 'clouds', 'dark', 'Nature', '3a3a86 f08a8a a85a94 ffc9a8', 'f28c84 ffeadb 6a4a9c ffc48f 2c2a62'),
-  T('dunes', 'Desert dunes', 'hills', 'light', 'Nature', 'fbe3cf f6cfae e8a57c c77a58', 'd98458 fff2e4 b35c40 f3c49a 7f3c2c'),
-  T('ink', 'Ink waves', 'hills', 'dark', 'Nature', '3d414d 353944 1f222a 0d0e12', '24262d f0f1f4 4d515e a7abb8 121317'),
-  T('pastel', 'Pastel hills', 'hills', 'light', 'Nature', 'fdf0f4 fbd3df c9d8f6 b3e3d3', 'f29cb8 ffffff a4bff0 98d8c2 fbe3a8'),
-  T('starry', 'Starry night', 'stars', 'dark', 'Nature', '050a22 1c2a62 33408c dfe8ff', '3b4ea8 eef2ff 141d4a f3d98c 7a8cdc', [6, 0, 0, 0], 0, 1, '5a6cff 8a5cff ffd08a'),
   T('aurora', 'Northern lights', 'aurora', 'dark', 'Nature', '030816 0a1a38 14b884 7a52e0', '17a87c e2fbf0 12264e 8f6ce8 0a4a44'),
 
-  T('snowfall', 'Snowflakes', 'collage', 'light', 'Holidays', 'b9d2ec dcebfa ffffff 000000', '5f90c4 ffffff a9c8e6 c94a55 dce9f6', [0, 0, 0, 0], { s: 'scatter', m: 'flake', cols: ['#ffffff', '#f3f8ff'], small: 'dot', sc: ['#ffffff'], turn: 2, seed: 9, wash: '#cfe0f3' }, 1, 'd9c8ff b8dcff ffd9ee'),
-  T('evergreen', 'Evergreens', 'collage', 'dark', 'Holidays', '0a3022 1a5240 ffffff 000000', 'c23340 f6efe0 14513c d9b25c 0a2a1e', [1, 0, 0, 0], { s: 'scatter', m: 'tree', cols: [['#3f9270', '#8a5a34'], ['#2c7257', '#7a4e2c'], ['#7fb58c', '#8a5a34']], small: 'star', sc: ['#f0cf80', '#f6efe0'], turn: .25, seed: 10, wash: '#1a5240' }, 1, 'ff9d4a 2fc48a ffcf6a'),
   T('candycane', 'Candy cane', 'stripe', 'light', 'Holidays', 'fffaf4 e2434e ffffff 000000', 'd92f3c fffaf4 2f7a55 f4a8ac 8f1520', [3, 84, 0, 0]),
   T('twinkle', 'Twinkle lights', 'bokeh', 'dark', 'Holidays', '140a06 5a2c0c ff9a3c ffd98a', 'e09a34 fff3d8 5a1a1c f3cc78 1c120a'),
   T('champagnepop', 'New Year gold', 'glitter', 'dark', 'Holidays', '0c0906 2e2110 c9983e fff2c8', 'd9a53c fff8e4 2a1e0c 8f6a26 f3d58c', [6, 0, 0, 0], 0, 1, 'ffb03a ff8a4a ffd98a'),
-  T('boo', 'Little ghosts', 'collage', 'dark', 'Holidays', '241338 40285e ffffff 000000', 'ff8a2e f7f0ff 4a2f6c b48ae0 1c102c', [1, 0, 0, 0], { s: 'scatter', m: 'ghost', cols: [['#f6effc', '#2a1a3e'], ['#e6d8f4', '#2a1a3e']], small: 'star', sc: ['#ff9a45', '#ffc66e'], turn: .5, seed: 14, wash: '#40285e' }, 1, 'ff7a2e 8a4dff ffb04a'),
-  T('valentine', 'Valentine', 'collage', 'dark', 'Holidays', '6a0a20 a3183a ffffff 000000', 'ff8fa3 fff0f0 a81a36 ffc4cc 4f0716', [1, 0, 0, 0], { s: 'scatter', m: 'heart', cols: ['#f2607e', '#ff9fb0', '#d02a4c', '#ffd0cc'], turn: .7, seed: 16, wash: '#8c1430' }, 1, 'ff4f7a ff6a4a ffb08a'),
-  T('spring', 'Spring stripe', 'stripe', 'light', 'Holidays', 'fdf6d8 c9e6c0 ffffff 000000', '7cba74 fffbe6 f7b6cc c9e6c0 f3d264', [0, 60, 0, 0])
 ];
 const byId = Object.fromEntries(THEMES.map(t => [t.id, t]));
 
+const PACE = { lights: 4, mesh: 4, drape: 1.8, silk: 3.2, holo: 3, clouds: 3.5, disco: 2.4, foil: 1.8, groovy: 2.2, aurora: 2.4, bokeh: 2.6, stripe: 3, water: 1.2, photo: 2 };
 function makeBG(canvas) {
   const gl = canvas.getContext('webgl', { antialias: false, alpha: false }); if (!gl) return null;
   gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
@@ -220,7 +195,7 @@ function makeBG(canvas) {
   const prog = k => { if (k in progs) return progs[k]; const P = gl.createProgram(), f = sh(gl.FRAGMENT_SHADER, frag(k)); gl.attachShader(P, sh(gl.VERTEX_SHADER, 'attribute vec2 v;void main(){gl_Position=vec4(v,0,1);}')); gl.attachShader(P, f); gl.bindAttribLocation(P, 0, 'v'); gl.linkProgram(P); if (!gl.getProgramParameter(P, gl.LINK_STATUS)) { console.error(k, gl.getShaderInfoLog(f) || gl.getProgramInfoLog(P)); return progs[k] = null; } return progs[k] = { P, u: Object.fromEntries('R I t S dim x c0 c1 c2 c3 a lit day lA lB lC'.split(' ').map(n => [n, gl.getUniformLocation(P, n)])) }; };
   const load = (key, img, repeat) => { if (tex.has(key)) return true; try { const o = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, o); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img); const w = repeat ? gl.REPEAT : gl.CLAMP_TO_EDGE; gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, w); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, w); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR); if (repeat) gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, repeat ? gl.LINEAR_MIPMAP_LINEAR : gl.LINEAR); tex.set(key, [o, img.width, img.height]); return true; } catch { return false; } };
   return { load, draw(t, b, S) { // S: drawn pixels per screen pixel
-    const g = prog(b.kind); if (!g) return false; const { P, u } = g; gl.viewport(0, 0, canvas.width, canvas.height); gl.useProgram(P); gl.uniform2f(u.R, canvas.width, canvas.height); gl.uniform1f(u.t, t + 20); gl.uniform1f(u.S, S); gl.uniform1f(u.dim, b.dim ?? 1); gl.uniform4f(u.a, ...(b.a || [5.5, 0, 0, 0]));
+    const g = prog(b.kind); if (!g) return false; const { P, u } = g; gl.viewport(0, 0, canvas.width, canvas.height); gl.useProgram(P); gl.uniform2f(u.R, canvas.width, canvas.height); gl.uniform1f(u.t, t * (PACE[b.kind] || 1) + 20); gl.uniform1f(u.S, S); gl.uniform1f(u.dim, b.dim ?? 1); gl.uniform4f(u.a, ...(b.a || [5.5, 0, 0, 0]));
     b.c.forEach((c, i) => gl.uniform3f(u['c' + i], ...rgb(c).map(v => v / 255))); gl.uniform1f(u.lit, b.lit || 0); gl.uniform1f(u.day, b.mode === 'light' ? 1 : 0); if (b.light) b.light.forEach((c, i) => gl.uniform3f(u['l' + 'ABC'[i]], ...rgb(c).map(v => v / 255)));
     const W = canvas.width, H = canvas.height, key = b.art ? b.id + W + 'x' + H : b.key; if (b.art && !tex.has(key)) { for (const [k, v] of tex) if (v[3]) { gl.deleteTexture(v[0]); tex.delete(k); } const k = Math.min(1, 2400 / Math.max(W, H)), o = cv(W * k, H * k), z = Math.max(.6, Math.min(1.12, Math.min(W, H) / S / 820)); SCENE[b.art.s](o.getContext('2d'), W / S, H / S, S * k, z, b.art); load(key, o); if (tex.has(key)) tex.get(key)[3] = 1; } const x = tex.get(key); if (x) { gl.bindTexture(gl.TEXTURE_2D, x[0]); gl.uniform2f(u.I, x[1], x[2]); } else if (b.kind === 'photo') return false; gl.drawArrays(gl.TRIANGLES, 0, 3); return true; } };
 }

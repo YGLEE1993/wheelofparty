@@ -16,22 +16,22 @@ const P = (name, theme, obj, fx, font, title, e) => ({ name, theme, obj, fx, fon
 const TPL = [
   P('Tinsel Slumber Party', 'tinsel', { disco: [2, 1], garland: [2, 1], bow: [1, 1.1] }, 'glitter', 'Classic', 'Slumber Party Dares', 'Do a runway walk|Tell your worst date|Swap one outfit piece|Prank call a friend|Sing the chorus|Truth from the group|Dance for 30 seconds|Pick the next movie'),
   P('Disco Night', 'mirror', { disco: [2, 1] }, 'spots', 'Digital', 'Who Dances Next?', 'Maya|Jonah|Priya|Luca|Imani|Theo|Sofia|Kenji'),
-  P('Birthday', 'sherbet', { ceiling: [2, 1] }, 'confetti', 'Classic', 'Birthday Prize Wheel', 'Extra slice|Gift first|Pick the song|Party bag|Group hug|Speech!|Free wish'),
+  P('Birthday', 'peach', { ceiling: [2, 1] }, 'confetti', 'Classic', 'Birthday Prize Wheel', 'Extra slice|Gift first|Pick the song|Party bag|Group hug|Speech!|Free wish'),
   P('Candlelit Dinner', 'velvet', { glass: [1, 1], pearls: [1, 1] }, 'dust', 'Elegant', 'Dinner Table Questions', 'Best trip ever|Secret talent|First job|Favorite meal|Hidden fear|Next big plan'),
   P('Bows and Pearls', 'silk', { bow: [2, 1.1], pearls: [2, 1] }, 'none', 'Fancy', 'Tea Party Wheel', 'Pour the tea|Give a compliment|Best hat|Pick a pastry|Tell a story|Make a toast'),
-  P('Bachelorette', 'rose', { ring: [2, 1.1, 'chrome'], heart: [1, 1] }, 'glitter', 'Simple', 'Bride Tribe Dares', 'Toast the bride|Dance with a stranger|Share a first kiss|Bride picks|Best impression|Selfie dare'),
+  P('Bachelorette', 'champagne', { ring: [2, 1.1, 'chrome'], heart: [1, 1] }, 'glitter', 'Simple', 'Bride Tribe Dares', 'Toast the bride|Dance with a stranger|Share a first kiss|Bride picks|Best impression|Selfie dare'),
   P('Baby Shower', 'cloud', { foil: [2, 1] }, 'bubbles', 'Simple', 'Baby Shower Games', 'Guess the date|Baby name A to Z|Diaper race|Advice for parents|Guess the photo|Lullaby hum'),
   P("Kids' Party", 'pool', { smile: [1, 1], ceiling: [2, .9] }, 'confetti', 'Classic', 'Pick a Game', 'Musical chairs|Freeze dance|Treasure hunt|Duck duck goose|Piñata|Limbo|Hot potato'),
   P('Movie Night', 'midnight', { star: [2, 1, 'gold'] }, 'dust', 'Eclectic', 'What Are We Watching?', 'Comedy|Horror|Musical|Classic|Animated|Documentary|Action|Host picks'),
-  P('Game Night', 'lava', { bolt: [2, 1] }, 'none', 'Digital', 'Who Goes First?', 'Ana|Ben|Chloe|Dev|Elif|Finn'),
+  P('Game Night', 'electric', { bolt: [2, 1] }, 'none', 'Digital', 'Who Goes First?', 'Ana|Ben|Chloe|Dev|Elif|Finn'),
   P('Truth or Dare', 'afterglow', { sparkle: [2, 1] }, 'none', 'Classic', 'Truth or Dare', 'Truth|Dare|Truth|Dare|Double dare|Pass|Truth|Dare'),
-  P('Classroom', 'daisy', { smile: [1, 1] }, 'none', 'Simple', "Who's Next?", 'Amara|Ben|Chen|Dalia|Emil|Farah|Gus|Hana|Ivo|June'),
+  P('Classroom', 'check', { smile: [1, 1] }, 'none', 'Simple', "Who's Next?", 'Amara|Ben|Chen|Dalia|Emil|Farah|Gus|Hana|Ivo|June'),
   P('Raffle', 'opal', { star: [2, 1.1] }, 'glitter', 'Classic', 'Raffle Time', 'Ticket 12|Ticket 27|Ticket 31|Ticket 48|Ticket 56|Ticket 73'),
-  P('Holiday', 'evergreen', { garland: [2, 1, 'gold'] }, 'snow', 'Literary', 'Gift Swap Order', 'Grandma|Uncle Joe|Mina|Oscar|Tess|Dad|Lily|Marcus'),
+  P('Holiday', 'jade', { garland: [2, 1, 'gold'] }, 'snow', 'Literary', 'Gift Swap Order', 'Grandma|Uncle Joe|Mina|Oscar|Tess|Dad|Lily|Marcus'),
   P('New Year', 'champagnepop', { disco: [2, 1], glass: [1, 1] }, 'fireworks', 'Classic', 'Midnight Resolutions', 'Learn a language|Call home more|Run a 5K|Read 12 books|Try pottery|Save a little|Sleep earlier'),
   P('Paper Chain Dinner', 'paperchain', {}, 'dust', 'Literary', 'Who Brings Dessert?', 'Noor|Felix|Ida|Mateo|June|Ravi|Clara|Otis'),
   P('Make a Wish', 'candlelight', { bow: [1, 1] }, 'glitter', 'Fancy', 'Birthday Wishes', 'Cut the cake|Sing solo|Open a gift|Make a toast|Pick a song|Blow a candle'),
-  P('Clean and Simple', 'paper', {}, 'none', 'Simple', 'Pick One', 'Yes|No|Maybe|Ask again')
+  P('Clean and Simple', 'ivory', {}, 'none', 'Simple', 'Pick One', 'Yes|No|Maybe|Ask again')
 ];
 const copy = o => JSON.parse(JSON.stringify(o));
 const dress = t => ({ tpl: t.name, bg: { id: t.theme }, obj: copy(t.obj), fx: t.fx, font: t.font, wheel: [...byId[t.theme].wheel], ownColors: 0 });
@@ -55,8 +55,10 @@ function size() {
 }
 function drawWheel() { const g = wc.getContext('2d'), w = wc.clientWidth; if (!w) return; g.clearRect(0, 0, w, w); paintWheel(g, w / 2, w * .49, w * .468, S, rot); }
 function fitGL() { if (!B) return; const sharp = CRISP.split(' ').includes(B.kind); glS = sharp ? Math.min(2, devicePixelRatio || 1, 2600 / Math.max(W, H)) : Math.min(1, 1600 / Math.max(W, H)); glc.width = Math.round(W * glS); glc.height = Math.round(H * glS); if (ready) bg.draw(clock(), B, glS); }
+// selected boxes get a border in the theme's own color, kept bright on dark themes and deep on light ones
+function accent(b) { const c = lch(rgb(b.wheel ? b.wheel[0] : b.pick || vivid(b.c))), day = b.mode === 'light', k = document.body.style; k.setProperty('--ring', unlch(day ? .46 : .84, Math.min(c[1], day ? .17 : .12), c[2])); k.setProperty('--glass', alpha(day ? '#ffffff' : dark(b.c[0], .35), day ? .42 : .4)); }
 function backdrop() { // draws the theme; a soft gradient sits behind it in case the browser cannot
-  B = look(); document.body.classList.toggle('light', B.mode === 'light'); if (B.key === drawnKey) return; drawnKey = B.key; const pic = $('pic').style; pic.backgroundColor = B.c[0]; pic.backgroundImage = B.kind === 'photo' ? `url(${mine.src})` : mesh(B.c);
+  B = look(); document.body.classList.toggle('light', B.mode === 'light'); accent(B); if (B.key === drawnKey) return; drawnKey = B.key; const pic = $('pic').style; pic.backgroundColor = B.c[0]; pic.backgroundImage = B.kind === 'photo' ? `url(${mine.src})` : mesh(B.c);
   const live = open === 'theme' && picking; ready = !!bg && (B.kind !== 'photo' || bg.load(B.key, mine.img)); if (!ready) { glc.style.opacity = 0; return; }
   if (!live && W && glc.style.opacity === '1') { const old = $('old'); old.width = glc.width; old.height = glc.height; bg.draw(clock(), lastB || B, glS); old.getContext('2d').drawImage(glc, 0, 0); old.getAnimations().forEach(a => a.cancel()); old.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 500, easing: 'ease-out', fill: 'forwards' }); } // the old theme fades into the new one
   lastB = B; if (W) fitGL(); glc.style.opacity = 1;
@@ -295,13 +297,14 @@ small.onchange = () => { if (!small.matches && !open && !document.body.classList
 
 /* ---------- start ---------- */
 // a wheel saved by an earlier version keeps its title and names; anything this version does not know falls back to the default look
-const MOVED = { haze: 'afterglow', tinsel: 'tinsel', oil: 'opal', storm: 'midnight', orbs: 'grape', acid: 'electric', balloons: 'sherbet', gold: 'goldtinsel', pinksequin: 'tinsel', goldsequin: 'goldtinsel', blacksequin: 'stardust', ice: 'aqua', leopard: 'ember', woods: 'jade', frost: 'pearl', dusk: 'sunset', blush: 'peach', candy: 'daisy', swirl: 'groovy', lights: 'twinkle', fireworks: 'champagnepop', snow: 'snowfall' }; // wheels saved before the new themes
+const MOVED = { haze: 'afterglow', tinsel: 'tinsel', oil: 'opal', storm: 'midnight', orbs: 'grape', acid: 'electric', balloons: 'peach', gold: 'goldtinsel', pinksequin: 'tinsel', goldsequin: 'goldtinsel', blacksequin: 'stardust', ice: 'aqua', leopard: 'ember', woods: 'jade', frost: 'lilac', dusk: 'sunset', blush: 'peach', candy: 'check', swirl: 'groovy', lights: 'twinkle', fireworks: 'champagnepop', snow: 'aqua', nightfall: 'home', paperparty: 'paperchain', starparty: 'paperchain', confettiparty: 'peach', sherbet: 'peach', pearl: 'lilac', lava: 'ember', paper: 'ivory', silver: 'silverfoil', rose: 'silk', bows: 'silk', daisy: 'check', sweetheart: 'cabana', cherries: 'cabana', sunburst: 'groovy', superstar: 'grape', luna: 'midnight', dunes: 'peach', ink: 'noir', pastel: 'lilac', starry: 'midnight', snowfall: 'aqua', evergreen: 'jade', boo: 'ember', valentine: 'velvet', spring: 'aqua' }; // wheels saved before the new themes
 const mend = (f, s) => {
   if (!s || typeof s !== 'object') return f; const o = { ...f }; for (const k in f) if (typeof s[k] === typeof f[k] && Array.isArray(s[k]) === Array.isArray(f[k])) o[k] = s[k];
   const color = c => typeof c === 'string' && /^#[0-9a-f]{6}$/i.test(c), num = (v, a, b, d) => Number.isFinite(+v) ? Math.max(a, Math.min(b, +v)) : d; // a live wheel comes from someone else's page, so nothing in it is trusted
   o.title = o.title.slice(0, 60); o.msg = o.msg.slice(0, 60); o.secs = num(o.secs, 2, 20, 6); if (!/^(data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+)?$/.test(o.pic)) o.pic = ''; if (o.bg?.c && !(Array.isArray(o.bg.c) && o.bg.c.every(color))) o.bg = f.bg; if (o.bg?.pick && !color(o.bg.pick)) o.bg = f.bg; if (o.bg && !['dark', 'light', undefined].includes(o.bg.mode)) o.bg = f.bg;
   for (const k in o.obj) { const v = o.obj[k]; if (!Array.isArray(v)) continue; const fin = Array.isArray(v[2]) ? v[2].filter(color).slice(0, 6) : ['gold', 'chrome', 'color'].includes(v[2]) ? v[2] : undefined; o.obj[k] = [num(v[0], 1, 5, 2), num(v[1], .6, 1.8, 1), ...(fin?.length ? [fin, ...(v[3] ? [1] : [])] : [])]; }
   o.entries = o.entries.filter(x => typeof x === 'string').slice(0, 2000); o.wins = o.wins.filter(x => typeof x === 'string'); if (o.wheel.length < 2 || !o.wheel.every(c => /^#[0-9a-f]{6}$/i.test(c))) o.wheel = f.wheel;
+  if (o.bg && Object.hasOwn(MOVED, o.bg.id) && !byId[o.bg.id]) o.bg = { id: MOVED[o.bg.id] };
   if (!o.bg || !(byId[o.bg.id] || o.bg.c?.length === 4)) { o.bg = f.bg; o.wheel = f.wheel; o.obj = f.obj; o.fx = f.fx; } o.obj = Object.fromEntries(Object.entries(o.obj).filter(([k, v]) => OBJECTS.some(x => x.id === k) && Array.isArray(v)));
   if (!(RIMS[o.rim] || LEAF[o.rim] || color(o.rim)) || (o.rim === 'chrome' && !o.rimOwn)) o.rim = f.rim; if (!['arrow', 'heart', 'bolt'].includes(o.ptr)) o.ptr = f.ptr; o.hub = { black: '#17171a', white: '#ffffff' }[o.hub] || o.hub; if (!['theme', 'photo'].includes(o.hub) && !color(o.hub)) o.hub = f.hub; if (!FONTS.some(x => x[0] === o.font)) o.font = f.font; if (!EFFECTS.some(x => x.id === o.fx)) o.fx = f.fx;
   return o;
