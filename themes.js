@@ -144,7 +144,7 @@ const LIT = { home: 0, lights: 0, stripe: 0, foil: .5, groovy: .3, hills: .6, me
 const T = (id, name, kind, mode, group, c, wheel, a = [6, 0, 0, 0], art, dim = 1, light) => ({ id, name, kind, mode, group, c: c.split(' ').map(x => '#' + x), wheel: wheel.split(' ').map(x => '#' + x), a, art, dim, light: (light || (mode === 'light' ? 'ffc2ec c3d0ff fff0b8' : 'ff4f9a 5a4dff ff9d4a')).split(' ').map(x => '#' + x), lit: (LIT[kind] ?? .85) * (light ? 1 : mode === 'light' ? .2 : .45) });
 const GROUPS = ['Glow', 'Party', 'Fabric', 'Shine', 'Cute', 'Nature', 'Holidays'];
 const THEMES = [
-  T('home', 'After hours', 'lights', 'dark', 'Glow', '05051f 1b1fb4 7a24c8 e83f9f', '5a40ee f4f0ff e44a9f 17163c 2c86b4', [0, 0, 0, 0], undefined, 1, '1c8196 7a24c8 ff9a6e'),
+  T('home', 'After hours', 'lights', 'dark', 'Glow', '05051f 1b1fb4 7a24c8 e83f9f', '6a3dff ffbca4 f2479f dccfff', [0, 0, 0, 0], undefined, 1, '1c8196 7a24c8 ff9a6e'),
   T('paperchain', 'Paper chains', 'collage', 'dark', 'Party', '2a0f0c 9a4a1c ffffff 000000', 'e4433f fff0d8 f3b53a 4f9d8c e8588a', [2, 0, 0, 0], { s: 'chains', cols: PARTY }, 1, 'ff7a2e e0406a ffc05a'),
   T('candlelight', 'Birthday candles', 'collage', 'dark', 'Party', '2c2422 5e514b c8641e 000000', 'f58aa0 fff3e0 f3b53a 5fbfa6 c3b2f0', [3, 0, 0, 0], { s: 'candles', cols: ['#f58a90', '#f3b53a', '#6fcab0', '#f5814a', '#c3b2f0', '#c5dc7a', '#f7a8c4', '#8fc4e8'] }, 1, 'ff8a2e ff5a4a ffc05a'),
   T('afterglow', 'Afterglow', 'lights', 'dark', 'Glow', '14040f 8a1748 e0355f ff7a4a', 'ff6b4a ffe3d3 c22a63 3d1046 ffb199', [0, 3, 0, 0], undefined, 1, '7a2a9a c22a63 ffb06a'),

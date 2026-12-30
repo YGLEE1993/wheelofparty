@@ -310,6 +310,7 @@ const mend = (f, s) => {
   o.title = o.title.slice(0, 60); o.msg = o.msg.slice(0, 60); o.secs = num(o.secs, 2, 20, 6); if (!/^(data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+)?$/.test(o.pic)) o.pic = ''; if (o.bg?.c && !(Array.isArray(o.bg.c) && o.bg.c.every(color))) o.bg = f.bg; if (o.bg?.pick && !color(o.bg.pick)) o.bg = f.bg; if (o.bg && !['dark', 'light', undefined].includes(o.bg.mode)) o.bg = f.bg;
   for (const k in o.obj) { const v = o.obj[k]; if (!Array.isArray(v)) continue; const fin = Array.isArray(v[2]) ? v[2].filter(color).slice(0, 6) : ['gold', 'chrome', 'color'].includes(v[2]) ? v[2] : undefined; o.obj[k] = [num(v[0], 1, 5, 2), num(v[1], .6, 1.8, 1), ...(fin?.length ? [fin, ...(v[3] ? [1] : [])] : [])]; }
   o.entries = o.entries.filter(x => typeof x === 'string').slice(0, 2000); o.wins = o.wins.filter(x => typeof x === 'string'); if (o.wheel.length < 2 || !o.wheel.every(c => /^#[0-9a-f]{6}$/i.test(c))) o.wheel = f.wheel;
+  if (o.bg?.id === 'home' && o.wheel.join('') === '#5a40ee#f4f0ff#e44a9f#17163c#2c86b4') o.wheel = [...byId.home.wheel]; // the opening theme's older slice colors
   if (o.bg && Object.hasOwn(MOVED, o.bg.id) && !byId[o.bg.id]) o.bg = { id: MOVED[o.bg.id] };
   if (!o.bg || !(byId[o.bg.id] || o.bg.c?.length === 4)) { o.bg = f.bg; o.wheel = f.wheel; o.obj = f.obj; o.fx = f.fx; } o.obj = Object.fromEntries(Object.entries(o.obj).filter(([k, v]) => OBJECTS.some(x => x.id === k) && Array.isArray(v)));
   if (!(RIMS[o.rim] || LEAF[o.rim] || color(o.rim)) || (o.rim === 'chrome' && !o.rimOwn)) o.rim = f.rim; if (!['arrow', 'heart', 'bolt'].includes(o.ptr)) o.ptr = f.ptr; o.hub = { black: '#17171a', white: '#ffffff' }[o.hub] || o.hub; if (!['theme', 'photo'].includes(o.hub) && !color(o.hub)) o.hub = f.hub; if (!FONTS.some(x => x[0] === o.font)) o.font = f.font; if (!EFFECTS.some(x => x.id === o.fx)) o.fx = f.fx;
@@ -320,8 +321,12 @@ const start = d => {
   if (S.bg.id === 'custom') toColor(S.bg.pick); dock(); render(); const ro = new ResizeObserver(size); ro.observe(document.documentElement); ro.observe(wc); requestAnimationFrame(loop);
   Promise.all(FONTS.map(f => document.fonts.load(`${f[2]} 30px "${f[1]}"`))).catch(() => { }).finally(() => { fitTitle(); drawAll(clock()); });
 };
+// how a saved wheel looks in the list: its own theme, and its title in its own lettering
+const cover = d => { const s = d?.s; if (!s?.bg) return null; const t = byId[s.bg.id], c = s.bg.c, b = t || (Array.isArray(c) && c.length === 4 && c.every(x => /^#[0-9a-f]{6}$/i.test(x)) ? { id: 'own' + c.join(), kind: 'mesh', mode: s.bg.mode, c, a: [s.bg.mode === 'dark' ? 6 : 5, 0, 0, 0], key: c.join() } : null), pic = s.bg.id === 'photo' && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(d.photo || '') ? d.photo : '';
+  if (!pic && !b) return null; const light = !pic && b.mode === 'light', veil = pic ? 'rgba(8,7,12,.42)' : alpha(light ? '#ffffff' : dark(b.c[0], .35), ['lights', 'mesh', 'clouds'].includes(b.kind) ? .12 : .5);
+  return { light, font: FONTS.some(f => f[0] === s.font) ? face(s.font) : '', image: `linear-gradient(${veil},${veil}),url(${pic || themeThumb(720, 224, b, 900).toDataURL('image/jpeg', .85)})` }; };
 // what net.js may use
-Object.defineProperties(app, Object.getOwnPropertyDescriptors({ get S() { return S; }, get spinning() { return spinning; }, set, toast, render, preview, turn, get photo() { return S.bg.id === 'photo' && mine ? mine.src : ''; },
+Object.defineProperties(app, Object.getOwnPropertyDescriptors({ cover, get S() { return S; }, get spinning() { return spinning; }, set, toast, render, preview, turn, get photo() { return S.bg.id === 'photo' && mine ? mine.src : ''; },
   // shows a wheel that came from the server; src is its background photo, if it has one
   load(s, src) { const go = () => { drawnKey = ''; S = mend(fresh(), copy(s)); if (S.bg.id === 'photo' && !mine) S.bg = { id: 'home' }; if (S.hub === 'photo' && !S.pic) S.hub = 'theme'; delete S.photo; if (S.bg.id === 'custom' && S.bg.pick && !app.guest) toColor(S.bg.pick); photo = null; render(); };
     if (src && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(src) && mine?.src !== src) { const im = new Image(); im.onload = () => { mine = { img: im, src, n: Date.now() }; go(); }; im.onerror = go; im.src = src; } else go(); } }));

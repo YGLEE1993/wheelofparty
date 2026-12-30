@@ -3,7 +3,18 @@
 <head>
 <meta charset="utf-8">
 <title>Wheel of Party</title>
-<meta name="description" content="A party spin-the-wheel website and random name picker. Name the wheel, spin it, and restyle the whole page with live-drawn themes such as silk, paper, patterns and night sky, a custom color gradient, chrome and glossy charms, and effects. Includes matching a look to an uploaded photo.">
+<meta name="description" content="Spin a wheel that looks like your party. Add names, pick a theme, and let the wheel decide.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Wheel of Party">
+<meta property="og:title" content="Wheel of Party">
+<meta property="og:description" content="Spin a wheel that looks like your party.">
+<meta property="og:url" content="https://wheelofparty.github.io/">
+<meta property="og:image" content="https://wheelofparty.github.io/art/share.jpg?v=1">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A colorful party wheel with names on it">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="icon" type="image/svg+xml" href="art/icon.svg">
 <meta name="robots" content="noindex">
@@ -93,7 +104,7 @@ input[type=range]{width:100%;accent-color:var(--fg);height:30px;margin:0;display
 .pv .logo span,body:has(#saver[open]) .logo span{display:none}#saver .mk{display:block;width:64px;height:64px;margin:-6px 0 10px -4px}#saver .mk.d,.light #saver .mk.l{display:none}.light #saver .mk.d{display:block}
 #saver{width:min(400px,calc(100vw - 28px));padding:26px;border:1px solid var(--line);border-radius:24px;background:var(--sheet);color:var(--fg);box-shadow:0 24px 80px rgba(0,0,0,.5)}#saver::backdrop{background:rgba(8,7,12,.6)}#saver h2{margin:0 44px 8px 0;font:680 25px/1.15 Archivo,sans-serif;font-stretch:114%;letter-spacing:-.03em}#saver p{margin:0 0 18px;color:var(--dim);font-size:15px;overflow-wrap:anywhere}#saver input{border-radius:16px;padding:14px 16px;margin-bottom:12px}#saver form>.go{width:100%;min-height:52px;border-radius:26px}#svx{position:absolute;right:18px;top:18px;width:44px;padding:0}#svx svg{width:20px;height:20px}#sverr{margin:12px 0 0!important;color:var(--fg)!important;font-weight:600}#sverr:empty{display:none}#svback{width:100%;margin-top:8px;background:none}#code{font-size:24px;letter-spacing:.3em;text-align:center}
 .pickc{display:flex;align-items:center;justify-content:center;gap:9px}.pickc i{width:22px;height:22px;border-radius:50%;box-shadow:0 0 0 1.5px var(--line)}
-#mine{list-style:none;margin:0 0 16px;padding:0;max-height:38vh;overflow:auto;display:grid;gap:6px}#mine li{display:flex;gap:6px;align-items:center}#mine li>button:first-child{display:block;flex:1;min-width:0;text-align:left;padding:10px 16px;border-radius:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#mine small{white-space:normal;font-weight:500;margin-top:2px}#mine .cur{border-color:var(--ring);background:var(--sel)}#svout[hidden]{display:none}#svcopy:has(+[hidden]){grid-column:1/-1}.row.two{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+#mine{list-style:none;margin:0 0 16px;padding:0;max-height:46vh;overflow:auto;display:grid;gap:10px}#mine li{position:relative;color:var(--fg)}#mine .day{color:#0b0b0d}#mine .eve{color:#fff}#mine li>button:first-child{display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-end;gap:5px;width:100%;min-height:116px;text-align:left;padding:16px 62px 14px 18px;border:2px solid transparent;border-radius:20px;color:inherit;background:var(--btn) center/cover;background-origin:border-box}#mine b{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font:750 36px/1.08 Archivo,sans-serif;font-stretch:114%;line-height:1.08!important;padding-bottom:.08em;overflow-wrap:anywhere}#mine small{color:inherit;font-size:14px;font-weight:600;opacity:.86}#mine li>.cur{border-color:var(--ring)}#mine .bin{position:absolute;top:10px;right:10px;width:40px;min-height:40px;padding:0;border-radius:20px;color:inherit;background:rgba(255,255,255,.2)}#mine .day .bin{background:rgba(11,11,13,.09)}#mine .bin svg{width:19px;height:19px}#mine .sure{width:auto;padding:0 14px;font-size:14px;color:#fff;background:#0b0b0d!important}#svout[hidden]{display:none}#svcopy:has(+[hidden]){grid-column:1/-1}.row.two{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
 #liver{width:min(400px,calc(100vw - 28px));max-height:calc(100dvh - 20px);overflow:auto;padding:26px;border:1px solid var(--line);border-radius:24px;background:var(--sheet);color:var(--fg);box-shadow:0 24px 80px rgba(0,0,0,.5)}#liver::backdrop{background:rgba(8,7,12,.6)}#liver h2{margin:0 44px 6px 0;font:680 25px/1.15 Archivo,sans-serif;font-stretch:114%;letter-spacing:-.03em}#liver p{margin:0 0 16px;color:var(--dim);font-size:15px}#qr{display:block;width:176px;height:176px;margin:0 auto 18px;border-radius:16px;image-rendering:pixelated}.lk{display:flex;gap:8px;margin-bottom:10px}.lk input{border-radius:24px;padding:8px 16px;font-size:15px;text-overflow:ellipsis}.lk button{flex:none}.x{position:absolute;right:18px;top:18px;width:44px;padding:0}.x svg{width:20px;height:20px}
 .sw2{display:flex;align-items:center;justify-content:space-between;min-height:46px;color:var(--fg);font-size:16px;cursor:pointer}.sw2 input{appearance:none;-webkit-appearance:none;flex:none;width:50px;height:30px;margin:0;border-radius:15px;background:var(--btn);border:1.500px solid var(--ring);position:relative;cursor:pointer;transition:background .18s}.sw2 input::after{content:"";position:absolute;left:3px;top:3px;width:21px;height:21px;border-radius:50%;background:var(--fg);transition:transform .18s cubic-bezier(.16,1,.3,1)}.sw2 input:checked{background:var(--fg)}.sw2 input:checked::after{transform:translateX(20px);background:var(--bg)}.sw2 input:focus-visible{outline:3px solid var(--fg);outline-offset:2px}
 #guest{position:relative;z-index:6;width:min(420px,calc(100% - 32px));margin:0 auto 28px;text-align:center}#guest form{display:flex;gap:8px}#gname{border-radius:26px;padding:10px 20px;background:var(--pill);border-color:var(--ring)}#guest form button{flex:none;min-height:50px;border-radius:26px;padding:0 20px}#gsay{margin:12px 0 0;font-size:15px;font-weight:600;text-shadow:0 1px 14px var(--glow)}#gown{display:inline-flex;align-items:center;margin-top:14px;padding:10px 22px;border-radius:26px;background:var(--fg);color:var(--bg);text-decoration:none;font-weight:650}
@@ -167,10 +178,10 @@ input[type=range]{width:100%;accent-color:var(--fg);height:30px;margin:0;display
 <section id="guest" hidden aria-label="Join this wheel"><form id="f-join" novalidate><input type="text" id="gname" maxlength="40" aria-label="Your name" placeholder="Your name" autocomplete="nickname"><button class="go">Join the wheel</button></form><p id="gsay" role="status"></p><a class="b" id="gown" href="./" hidden>Make your own wheel</a></section>
 <div id="toast" role="status" hidden></div>
 
-<script src="scene.js?v=31"></script>
-<script src="themes.js?v=31"></script>
-<script src="app.js?v=31"></script>
-<script src="qrcode.js?v=31"></script>
-<script src="net.js?v=31"></script>
+<script src="scene.js?v=34"></script>
+<script src="themes.js?v=34"></script>
+<script src="app.js?v=34"></script>
+<script src="qrcode.js?v=34"></script>
+<script src="net.js?v=34"></script>
 </body>
 </html>
