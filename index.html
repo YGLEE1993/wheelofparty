@@ -117,7 +117,7 @@ input[type=range]{width:100%;accent-color:var(--fg);height:30px;margin:0;display
 @media(max-width:1120px){.fonts{-webkit-mask:linear-gradient(90deg,#000 calc(100% - 34px),transparent);mask:linear-gradient(90deg,#000 calc(100% - 34px),transparent)}.fonts::after{content:"";flex:0 0 26px}}
 @media(max-width:560px){#addp{font-size:11.5px;padding:2px 7px;gap:3px;min-height:26px;top:60%}#addp svg{width:14px;height:14px}.logo span,#new{display:none}.logo img{width:56px;height:56px;margin:0}h1{font-size:44px;height:64px;padding:0 6px}}
 @media(prefers-reduced-motion:reduce){#spin{transition:none}#won{animation:none}}
-#grain{position:fixed;inset:-200px;pointer-events:none;mix-blend-mode:overlay;opacity:.2;animation:film .8s steps(1) infinite}#grain[hidden]{display:none}@keyframes film{0%{transform:translate(0,0)}12%{transform:translate(-91px,47px)}25%{transform:translate(63px,-118px)}37%{transform:translate(-37px,-73px)}50%{transform:translate(142px,29px)}62%{transform:translate(-128px,-31px)}75%{transform:translate(21px,133px)}87%{transform:translate(97px,-59px)}}@media (prefers-reduced-motion:reduce){#grain{animation:none}}
+#grain{position:fixed;inset:-200px;pointer-events:none;mix-blend-mode:overlay;opacity:.3;animation:film .8s steps(1) infinite}#grain[hidden]{display:none}@keyframes film{0%{transform:translate(0,0)}12%{transform:translate(-91px,47px)}25%{transform:translate(63px,-118px)}37%{transform:translate(-37px,-73px)}50%{transform:translate(142px,29px)}62%{transform:translate(-128px,-31px)}75%{transform:translate(21px,133px)}87%{transform:translate(97px,-59px)}}@media (prefers-reduced-motion:reduce){#grain{animation:none}}
 </style>
 </head>
 <body>
@@ -167,10 +167,10 @@ input[type=range]{width:100%;accent-color:var(--fg);height:30px;margin:0;display
 <section id="guest" hidden aria-label="Join this wheel"><form id="f-join" novalidate><input type="text" id="gname" maxlength="40" aria-label="Your name" placeholder="Your name" autocomplete="nickname"><button class="go">Join the wheel</button></form><p id="gsay" role="status"></p><a class="b" id="gown" href="./" hidden>Make your own wheel</a></section>
 <div id="toast" role="status" hidden></div>
 
-<script src="scene.js"></script>
-<script src="themes.js"></script>
-<script src="app.js"></script>
-<script src="qrcode.js"></script>
-<script src="net.js"></script>
+<script src="scene.js?v=31"></script>
+<script src="themes.js?v=31"></script>
+<script src="app.js?v=31"></script>
+<script src="qrcode.js?v=31"></script>
+<script src="net.js?v=31"></script>
 </body>
 </html>
