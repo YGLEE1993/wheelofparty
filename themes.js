@@ -11,12 +11,12 @@ float aa(float d,float w){return clamp(.5-d/w,0.,1.);}
 const KIND = {
   home: `vec2 v=u;v.x+=.12*(n(vec2(u.x*1.8+t*.035,u.y*2.+t*.02))-.5);vec3 k=mix(c1,c2,smoothstep(.34,.12,v.x)*.9+.55*smoothstep(.72,.95,v.x));k=mix(k,c3,exp(-pow((v.x-.56-.05*sin(t*.06))*4.6,2.)));vec2 o=(u-vec2(.02+.04*sin(t*.05),.66))*vec2(2.6,3.2);k=mix(k,lA,.8*exp(-dot(o,o)));
    float y=u.y+.16*(n(vec2(u.x*2.4-t*.03,t*.04))-.5);c=mix(c0,k,pow(smoothstep(.3,1.12,y),1.35));`,
-  // the opening look: slow colored stage lights with printed dots and fine lines drifting through them
-  lights: `vec2 k=R/min(R.x,R.y),sd=vec2(a.y*3.7,a.y*1.9),v=p+.22*(vec2(n(p*1.3+t*.04),n(p*1.3+9.-t*.035))-.5),o;c=mix(c0,c1,.12+.8*smoothstep(.3,.8,n(v*1.25+sd+vec2(t*.03,3.))));
-   float fl=step(.5,fract(a.y*.5)),up=step(.5,fract(a.y*.25));v=mix(v,vec2(-v.x,v.y),fl);v=mix(v,vec2(v.x,-v.y),up);o=v-(vec2(.1+.05*sin(t*.07),.98)-.5)*k;c=mix(c,c2,.8*exp(-dot(o,o)*3.4));o=v-(vec2(.44+.05*cos(t*.06),.2+.06*sin(t*.08))-.5)*k;c=mix(c,mix(c2,c3,.7),.85*exp(-dot(o,o)*4.6));o=v-(vec2(.41+.04*cos(t*.06),.3)-.5)*k;c=mix(c,lC,.55*exp(-dot(o,o)*17.));
-   o=v-(vec2(.93,.56+.07*sin(t*.05))-.5)*k;c=mix(c,lA,.72*exp(-dot(o,o)*7.));o=v-(vec2(.68,.02)-.5)*k;c=mix(c,c2,.6*exp(-dot(o,o)*5.));o=v-(vec2(.72+.04*sin(t*.06),.95)-.5)*k;c=mix(c,c1*1.25,.7*exp(-dot(o,o)*6.));c*=mix(.16+1.2*smoothstep(.1,.85,n(v*1.5+sd+vec2(5.,t*.03))),1.,day);
-   for(int i=0;i<6;i++){float j=float(i);vec2 b=(h2(vec2(j,4.+a.y))-.5)*k*1.05+.03*vec2(sin(t*.09+j*2.),cos(t*.07+j));float r=.05+.075*h(vec2(j,9.)),d=length(p-b);c+=mix(c3,lA,h(vec2(j,2.)))*.1*smoothstep(r,r*.8,d)*(.6+.4*smoothstep(r*.3,r,d));}
-   float fine=smoothstep(.35,.8,S),m=smoothstep(.42,.68,n(v*1.5+sd+vec2(21.,t*.02)))*fine,l=.5+.5*sin((q.x*.5+q.y+46.*sin(q.x/330.+t*.03)+30.*sin(q.y/260.))/2.3);c*=1.-mix(.42,.07,day)*m*l;m=smoothstep(.46,.7,n(v*1.6+sd+vec2(-t*.02,44.)))*fine;c*=mix(1.,mix(.66,.95,day)+mix(.62,.06,day)*smoothstep(.42,.2,length(fract(q/7.)-.5)),m);g=1.4;`,
+  // the opening look: big soft lights that sweep right across the page and trade colors, in a seamless 20 second loop
+  lights: `float w=t*.314159+a.y*1.7;vec2 k=R/min(R.x,R.y),sd=vec2(a.y*3.7,a.y*1.9),C=vec2(cos(w),sin(w)),v=p+.42*(vec2(n(p*.9+sd+.7*C),n(p*.9+sd+9.+.7*C.yx))-.5),o;
+   vec3 A=mix(c2,c3,.5+.5*sin(w)),B=mix(lA,c1,.5+.5*cos(w)),D=mix(c3,c2,.5+.5*sin(w+1.));c=mix(c0,c1,.34+.4*smoothstep(.2,.8,n(v*.8+sd+.8*C)));
+   o=v-vec2(.42*sin(2.*w+1.),.42*cos(w+.6))*k;c=mix(c,c0,mix(.5,.35,day)*exp(-dot(o,o)*3.2));o=v-vec2(.4*cos(w),.34*sin(w))*k;c=mix(c,A,.85*exp(-dot(o,o)*3.));o=v-vec2(.46*cos(w+2.3),.4*sin(w+2.3))*k;c=mix(c,B,.8*exp(-dot(o,o)*3.));
+   o=v-vec2(.5*cos(w+4.2),.36*sin(2.*w+4.2))*k;c=mix(c,D,.7*exp(-dot(o,o)*3.6));o=v-vec2(.38*cos(w-.25),.38*sin(w-.25))*k;c=mix(c,lC,.3*exp(-dot(o,o)*9.));
+   c=max(mix(vec3(dot(c,vec3(.3,.6,.1))),c,mix(1.28,1.12,day)),0.);g=.7;`,
   photo: `float k=(R.x/R.y)/(I.x/I.y);vec2 s=k>1.?vec2(1.,1./k):vec2(k,1.);vec2 z=(u-.5)*s/(1.05+.02*sin(t*.09))+.5;c=texture2D(x,vec2(z.x,1.-z.y)).rgb;`,
   mesh: `vec2 v=u-.5;v+=.1*(vec2(n(v*2.2+t*.05),n(v*2.2+9.-t*.04))-.5);c=c0;float k=a.x;
    vec2 o=vec2(.3+.14*sin(t*.11),.3+.12*cos(t*.09));c=mix(c,c1,exp(-dot(v-o,v-o)*k));
@@ -187,7 +187,7 @@ const THEMES = [
 ];
 const byId = Object.fromEntries(THEMES.map(t => [t.id, t]));
 
-const PACE = { lights: 4, mesh: 4, drape: 1.8, silk: 3.2, holo: 3, clouds: 3.5, disco: 2.4, foil: 1.8, groovy: 2.2, aurora: 2.4, bokeh: 2.6, stripe: 3, water: 1.2, photo: 2 };
+const PACE = { lights: 1, mesh: 4, drape: 1.8, silk: 3.2, holo: 3, clouds: 3.5, disco: 2.4, foil: 1.8, groovy: 2.2, aurora: 2.4, bokeh: 2.6, stripe: 3, water: 1.2, photo: 2 };
 function makeBG(canvas) {
   const gl = canvas.getContext('webgl', { antialias: false, alpha: false }); if (!gl) return null;
   gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
