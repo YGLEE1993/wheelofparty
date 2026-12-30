@@ -1,13 +1,15 @@
 // Saving, and live wheels. Wheels are saved on this device until the server can send real codes; then Save uses accounts.
 // Live wheels need the server; without it the page still works and says so.
 {
-const app = window.WOP, $ = id => document.getElementById(id), { toast } = app, LIVE = 'wop-live', NOW = 'wop-wheel';
+const app = window.WOP, $ = id => document.getElementById(id), { toast } = app, LIVE = 'wop-live', NOW = 'wop-wheel' + (app.sent && ':' + app.sent);
+// the free page on GitHub uses the server at this address; everywhere else the server is where the page is
+const HOME = 'https://spin.wheel-of-party.workers.dev/', far = HOME && location.hostname === 'wheelofparty.github.io', API = far ? HOME : document.baseURI.split(/[?#]/)[0];
 const store = (k, v) => { try { if (v === undefined) return JSON.parse(localStorage.getItem(k)); v === null ? localStorage.removeItem(k) : localStorage.setItem(k, JSON.stringify(v)); } catch { return null; } };
 async function call(path, method = 'GET', data) {
-  let r; try { r = await fetch('api/' + path, { method, headers: data ? { 'content-type': 'application/json' } : {}, body: data && JSON.stringify(data) }); } catch { throw new Error('No connection. Please try again.'); }
+  let r; try { r = await fetch(new URL('api/' + path, API), { method, headers: data ? { 'content-type': 'application/json' } : {}, body: data && JSON.stringify(data) }); } catch { throw new Error('No connection. Please try again.'); }
   const o = await r.json().catch(() => null); if (!r.ok || !o) throw Object.assign(new Error(o?.error || 'Something went wrong. Please try again.'), { status: r.status }); return o;
 }
-let cfg = null; const ready = call('config').then(c => { cfg = c.wop ? c : null; }).catch(() => { });
+let cfg = null; const ready = call('config').then(c => { cfg = c.wop ? c : null; if (far && cfg) cfg.email = cfg.phone = false; }).catch(() => { });
 const wheelData = () => ({ s: { ...app.S }, photo: app.photo });
 const busy = async (b, f) => { if (b.disabled) return; b.disabled = true; try { return await f(); } finally { b.disabled = false; } };
 
@@ -33,14 +35,48 @@ async function put(copy) {
 }
 async function list(say) {
   const wheels = await shelf().all(), cur = store(NOW), ul = $('mine'); $('me').textContent = (say ? say + ' ' : '') + (accounts() ? `Signed in as ${cfg.me}.` : 'Your wheels are kept in this browser, on this device only.'); $('svout').hidden = !accounts(); ul.textContent = '';
-  for (const w of wheels) {
-    const li = document.createElement('li'), b = document.createElement('button'), x = document.createElement('button'), h = document.createElement('b'), t = document.createElement('small'), c = app.cover(w.data); b.type = x.type = 'button'; h.textContent = w.title; t.textContent = new Date(w.changed).toLocaleDateString([], { dateStyle: 'medium' });
-    if (c) { b.style.backgroundImage = c.image; h.style.cssText = c.font; li.className = c.light ? 'day' : 'eve'; } h.style.fontSize = (w.title.length < 13 ? 36 : w.title.length < 22 ? 29 : 23) + 'px'; b.append(h, t); if (w.id === cur) { b.className = 'cur'; b.setAttribute('aria-current', 'true'); }
-    b.onclick = () => busy(b, async () => { try { const data = await shelf().get(w.id); app.set(() => { }, false); app.load(data.s, data.photo); store(NOW, w.id); sv.close(); toast(`Opened ${w.title}.`); } catch (e) { err(e.message); } });
-    const bin = () => { x.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9.5 7V4.5h5V7M6.5 7l.8 12.5h9.4L17.5 7M10.3 11v5M13.7 11v5"/></svg>'; x.className = 'bin'; x.setAttribute('aria-label', 'Delete ' + w.title); }; bin(); x.onclick = () => { if (x.className === 'bin') { x.textContent = 'Delete?'; x.className = 'bin sure'; x.setAttribute('aria-label', 'Yes, delete ' + w.title); setTimeout(bin, 4000); return; } busy(x, async () => { try { await shelf().del(w.id); if (cur === w.id) store(NOW, null); await list(); } catch (e) { err(e.message); } }); };
-    li.append(b, x); ul.append(li);
-  }
+  for (const w of wheels) ul.append(tile(w, cur, () => list()));
 }
+// one saved wheel, dressed in its own theme; used by the save window and the home screen
+function tile(w, cur, redo) {
+  const li = document.createElement('li'), b = document.createElement('button'), x = document.createElement('button'), h = document.createElement('b'), t = document.createElement('small'), c = app.cover(w.data); b.type = x.type = 'button'; h.textContent = w.title; t.textContent = new Date(w.changed).toLocaleDateString([], { dateStyle: 'medium' });
+  if (c) { b.style.backgroundImage = c.image; h.style.cssText = c.font; li.className = c.light ? 'day' : 'eve'; } h.style.fontSize = (w.title.length < 13 ? 36 : w.title.length < 22 ? 29 : 23) + 'px'; b.append(h, t); if (w.id === cur) { b.className = 'cur'; b.setAttribute('aria-current', 'true'); }
+  const oops = e => sv.open ? err(e.message) : toast(e.message);
+  b.onclick = () => busy(b, async () => { try { const data = await shelf().get(w.id); app.set(() => { }, false); app.load(data.s, data.photo); store(NOW, w.id); sv.close(); home(false); toast(`Opened ${w.title}.`); } catch (e) { oops(e); } });
+  const bin = () => { x.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9.5 7V4.5h5V7M6.5 7l.8 12.5h9.4L17.5 7M10.3 11v5M13.7 11v5"/></svg>'; x.className = 'bin'; x.setAttribute('aria-label', 'Delete ' + w.title); }; bin();
+  x.onclick = () => { if (x.className === 'bin') { x.textContent = 'Delete?'; x.className = 'bin sure'; x.setAttribute('aria-label', 'Yes, delete ' + w.title); setTimeout(bin, 4000); return; } busy(x, async () => { try { await shelf().del(w.id); if (cur === w.id) store(NOW, null); await redo(); } catch (e) { oops(e); } }); };
+  li.append(b, x); return li;
+}
+/* ---------- home: every saved wheel, and a card to start a new one ---------- */
+const plus = $('hnew').parentElement;
+async function home(on = true) {
+  const was = document.body.classList.contains('hm'); if (!on) { document.body.classList.remove('hm'); $('home').hidden = true; if (was) $('hbtn').focus({ preventScroll: true }); return; }
+  if (app.guest || app.spinning) return; await ready; let wheels = []; try { if (!accounts() || cfg.me) wheels = await shelf().all(); } catch (e) { toast(e.message); }
+  const cur = store(NOW); $('hlist').replaceChildren(plus, ...wheels.map(w => tile(w, cur, () => home()))); $('hsay').textContent = !wheels.length ? 'Wheels you save show up here.' : accounts() ? '' : 'Saved on this device.';
+  document.body.classList.add('hm'); $('home').hidden = false; if (!was) { scrollTo(0, 0); $('hnew').focus({ preventScroll: true }); }
+}
+$('hbtn').onclick = () => { if (app.sent) { location.href = document.baseURI; return; } home(!document.body.classList.contains('hm')); };
+$('hnew').onclick = () => { home(false); $('new').click(); };
+addEventListener('keydown', e => { if (e.key === 'Escape' && document.body.classList.contains('hm') && !document.querySelector('dialog[open]')) home(false); });
+
+/* ---------- sharing: a link that shows this wheel's own picture in a text message ---------- */
+const sh = $('sharer'); let made = null, making = 0;
+const jpg = c => new Promise(y => c.toBlob(y, 'image/jpeg', .88)), b64 = b => new Promise(y => { const r = new FileReader(); r.onload = () => y(r.result); r.readAsDataURL(b); });
+const packed = () => ({ title: app.S.title, data: { s: { ...app.S, wins: [] }, photo: app.photo } });
+async function upload() { // the same wheel keeps the same link
+  const p = packed(), key = JSON.stringify(p); if (made?.key === key) return made; const c = await app.card(), blob = await jpg(c); made = { key, blob, url: '' };
+  await ready; if (cfg) { const m = made, r = await call('share', 'POST', { ...p, card: await b64(blob) }); m.id = r.id; m.url = new URL('w/' + r.id, API).href; } return made;
+}
+$('share').onclick = () => busy($('share'), async () => {
+  if (app.spinning) return; const n = ++making; $('shsay').textContent = 'Making your link...'; for (const i of ['shgo', 'shcopy', 'shpic', 'shlive']) $(i).disabled = true; $('shgo').hidden = !navigator.share;
+  try { const c = await app.card(), i = $('shimg'); i.width = c.width; i.height = c.height; i.getContext('2d').drawImage(c, 0, 0); if (!sh.open) sh.showModal(); } catch (e) { console.error(e); return toast('The picture could not be made. Please try again.'); }
+  let m = null; try { m = await upload(); } catch (e) { if (n === making) $('shsay').textContent = e.message; } if (n !== making) return; const ok = !!m?.url; $('shpic').disabled = !made?.blob; $('shgo').disabled = $('shcopy').disabled = $('shlive').disabled = !ok; if (m) $('shsay').textContent = ok ? 'This is what friends see when you text it.' : 'Links are not ready on this copy of the site. You can still save the picture.';
+});
+$('shgo').onclick = () => navigator.share({ url: made.url }).catch(() => { });
+$('shcopy').onclick = async () => { const b = $('shcopy'); try { await navigator.clipboard.writeText(made.url); b.textContent = 'Copied'; } catch { prompt('Copy this link', made.url); } setTimeout(() => { b.textContent = 'Copy link'; }, 1800); };
+$('shpic').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(made.blob); a.download = (app.S.title || 'wheel of party').replace(/[^\p{L}\p{N} ]/gu, '') + '.jpg'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); };
+$('shlive').onclick = () => { sh.close(); $('live').click(); };
+$('shx').onclick = () => sh.close();
 const saved = async copy => { await put(copy); if (!sv.open) sv.showModal(); await list('Saved.'); step(2); };
 const out401 = e => { if (e.status === 401) { cfg.me = ''; if (!sv.open) sv.showModal(); step(0); err('Please sign in again.'); return true; } };
 $('save').onclick = () => busy($('save'), async () => {
@@ -60,7 +96,7 @@ $('svback').onclick = () => step(0); $('svx').onclick = () => sv.close(); app.fr
 let ws, room = null, opts = { join: true, spin: false }, count = 0, hostHere = true, skew = 0, best = 1e9, tries = 0, over = false, late = null, timer, wait = [], pingT, retryT, sentPhoto = '';
 const gid = store('wop-guest') || (() => { const g = [...crypto.getRandomValues(new Uint8Array(12))].map(b => b.toString(16).padStart(2, '0')).join(''); store('wop-guest', g); return g; })();
 const send = m => ws?.readyState === 1 && (ws.send(JSON.stringify(m)), true), up = () => ws?.readyState === 1;
-const link = () => new URL('?live=' + room.id, location.href.split(/[?#]/)[0]).href;
+const link = () => new URL((room.card ? 'w/' + room.card : '') + '?live=' + room.id, API).href;
 const ping = () => send({ t: 'ping', c: performance.now() });
 // the wheel, sent to the room shortly after each change
 const push = () => { clearTimeout(timer); timer = 0; if (!room?.key || !up()) return; if (app.photo !== sentPhoto) { sentPhoto = app.photo; send({ t: 'photo', src: sentPhoto }); } send({ t: 'state', s: { ...app.S }, ack: room.seq || 0 }); };
@@ -83,7 +119,7 @@ function got(m) {
   else if (m.t === 'end') stop(true);
 }
 function connect() {
-  const u = new URL(`api/live/${room.id}/ws`, location.href.split(/[?#]/)[0]); u.protocol = u.protocol.replace('http', 'ws'); const me = ws = new WebSocket(u);
+  const u = new URL(`api/live/${room.id}/ws`, API); u.protocol = u.protocol.replace('http', 'ws'); const me = ws = new WebSocket(u);
   me.onopen = () => { send({ t: 'hi', gid, ...(room.key ? { key: room.key } : {}) }); clearInterval(pingT); pingT = setInterval(ping, 40000); }; me.onmessage = e => { if (me === ws) try { got(JSON.parse(e.data)); } catch (x) { console.error(x); } };
   me.onclose = e => { if (me !== ws || over || !room) return; clearInterval(pingT); if (e.code === 4001) { stop(false); return toast('This live wheel is now open in another tab.'); } paint(); clearTimeout(retryT); retryT = setTimeout(async () => { if (!room || over) return; let gone = false; try { await call('live/' + room.id); } catch (x) { gone = x.status === 404; } gone ? stop(true) : connect(); }, Math.min(8000, 400 * 2 ** tries++)); };
 }
@@ -95,7 +131,7 @@ function begin(r) { room = r; over = false; tries = 0; count = 0; sentPhoto = ''
 const people = n => n === 1 ? '1 guest is here' : `${n} guests are here`;
 function paint() {
   if (!app.guest) {
-    const on = !!room; $('live').textContent = on ? `Live: ${count}` : 'Go live'; $('live').setAttribute('aria-label', on ? `Live wheel, ${people(count)}` : 'Go live'); if (!on) return;
+    const on = !!room; $('live').hidden = !on; $('live').textContent = on ? `Live: ${count}` : 'Go live'; $('live').setAttribute('aria-label', on ? `Live wheel, ${people(count)}` : 'Go live'); if (!on) return;
     $('lvn').textContent = up() ? `Anyone with this link can watch and join. ${count ? people(count) + '.' : 'No guests yet.'}` : 'Reconnecting...'; $('ojoin').checked = opts.join; $('ospin').checked = opts.spin; return;
   }
   const inn = store('wop-in'), me = inn?.id === room?.id && app.S.entries.includes(inn.name) ? inn.name : '', on = up() && !over; document.body.classList.toggle('gspin', opts.spin && on); document.body.classList.toggle('over', over);
@@ -107,13 +143,13 @@ function sheet() {
   const q = qrcode(0, 'M'); q.addData(u); q.make(); const n = q.getModuleCount(), c = $('qr'), g = c.getContext('2d'), k = 6; c.width = c.height = (n + 6) * k; g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.fillStyle = '#0b0b0d'; for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (q.isDark(y, x)) g.fillRect((x + 3) * k, (y + 3) * k, k, k);
   $('lshare').hidden = !navigator.share; paint(); if (!$('liver').open) $('liver').showModal();
 }
-$('live').onclick = () => busy($('live'), async () => { if (room) return sheet(); await ready; if (!cfg) return toast('Live wheels need the site\'s server, and this copy does not have one.'); if (app.spinning) return; try { const r = await call('live', 'POST', {}); store(LIVE, r); begin(r); sheet(); } catch (e) { toast(e.message); } });
+$('live').onclick = () => busy($('live'), async () => { if (room) return sheet(); await ready; if (!cfg) return toast('Live wheels need the site\'s server, and this copy does not have one.'); if (app.spinning) return; try { const card = await upload().then(m => m.id, () => ''), r = { ...await call('live', 'POST', {}), card }; store(LIVE, r); begin(r); sheet(); } catch (e) { toast(e.message); } });
 const mark = say => { $('lcopy').textContent = say; setTimeout(() => { $('lcopy').textContent = 'Copy'; }, 1800); };
 $('lcopy').onclick = async () => { try { await navigator.clipboard.writeText($('link').value); mark('Copied'); } catch { $('link').select(); mark(document.execCommand('copy') ? 'Copied' : 'Press copy'); } }; $('link').onfocus = () => $('link').select();
 $('lshare').onclick = () => navigator.share({ title: app.S.title || 'Wheel of Party', text: 'Join my wheel', url: $('link').value }).catch(() => { });
 $('ojoin').onchange = $('ospin').onchange = () => { opts = { join: $('ojoin').checked, spin: $('ospin').checked }; if (!send({ t: 'opts', ...opts })) toast('Reconnecting. Try again in a moment.'); };
 $('lend').onclick = () => { if ($('lend').textContent !== 'End for everyone?') { $('lend').textContent = 'End for everyone?'; setTimeout(() => { $('lend').textContent = 'End live wheel'; }, 4000); return; } if (!send({ t: 'end' })) toast('Reconnecting. Try again in a moment.'); };
-$('lvx').onclick = () => $('liver').close(); for (const d of [sv, $('liver')]) d.addEventListener('click', e => { if (e.target === d) d.close(); });
+$('lvx').onclick = () => $('liver').close(); for (const d of [sv, sh, $('liver')]) d.addEventListener('click', e => { if (e.target === d) d.close(); });
 $('f-join').onsubmit = e => { e.preventDefault(); const name = $('gname').value.trim(); if (!name) { $('gsay').textContent = 'Type your name first.'; return $('gname').focus(); } if (!send({ t: 'join', name })) $('gsay').textContent = 'Connecting. Try again in a moment.'; };
 
 const id = new URLSearchParams(location.search).get('live');
@@ -121,6 +157,9 @@ if (id !== null) {
   app.guest = true; document.body.classList.add('guest'); $('guest').hidden = false; app.preview(true); app.S.entries = ['', '']; app.render(false); document.querySelector('main').after($('guest'));
   const u = (room = { id: /^[a-z0-9]{8}$/.test(id) ? id : '' }) && room.id ? call('live/' + room.id) : Promise.reject(Object.assign(new Error(), { status: 404 }));
   paint(); u.then(() => begin(room)).catch(e => { if (e.status === 404) { over = true; paint(); } else begin(room); });
-} else ready.then(async () => { const r = store(LIVE); if (!r?.key || !cfg) return; try { await call('live/' + r.id); begin(r); paint(); } catch (e) { if (e.status === 404) store(LIVE, null); else begin(r); } });
+} else if (app.look) { // a shared wheel opens ready to spin; it becomes the visitor's own copy when they choose
+  document.body.classList.add('wait'); app.preview(true); $('back').textContent = 'Make it yours'; $('back').addEventListener('click', () => { app.look = false; app.render(); $('back').textContent = 'Back to editing'; }, { once: true });
+  call('share/' + app.sent).then(d => app.load(d.data.s, d.data.photo)).catch(e => { toast(e.message); }).finally(() => document.body.classList.remove('wait'));
+} else if (!app.sent) ready.then(async () => { const r = store(LIVE); if (!r?.key || !cfg) return; try { await call('live/' + r.id); begin(r); paint(); } catch (e) { if (e.status === 404) store(LIVE, null); else begin(r); } });
 window.addEventListener('online', () => { if (room && !up() && !over) { clearTimeout(retryT); tries = 0; connect(); } });
 }

@@ -39,9 +39,10 @@ const fresh = () => ({ ...dress({ name: '', theme: 'home', obj: {}, fx: 'none', 
 let S, past = [], tab = 'names', open = small.matches ? '' : 'names', filter = 'All', photo = null, mine = null, picking = false, rot = -.35, spinning = false, last = -1, burst = null;
 
 /* saved between visits, on this device only */
-const KEY = 'wop-mock-3';
+const sent = location.pathname.match(/^\/w\/([a-z0-9]{10})$/)?.[1] || ''; // a wheel someone shared: it never replaces this visitor's own
+const KEY = 'wop-mock-3' + (sent && ':' + sent);
 const app = window.WOP = { guest: false, live: null }; // net.js adds saving and live wheels through this
-const keep = () => { app.changed?.(); if (app.guest) return; try { localStorage.setItem(KEY, JSON.stringify({ ...S, pic: S.pic.length > 4e5 ? '' : S.pic })); } catch { } };
+const keep = () => { app.changed?.(); if (app.guest || app.look) return; try { localStorage.setItem(KEY, JSON.stringify({ ...S, pic: S.pic.length > 4e5 ? '' : S.pic })); } catch { } };
 const snap = () => { if (app.guest) return; past.push(JSON.stringify(S)); if (past.length > 60) past.shift(); $('undo').disabled = false; };
 const set = (fn, p = true) => { snap(); fn(S); render(p); };
 window.claude?.hot?.snapshot(() => ({ S }));
@@ -66,7 +67,7 @@ function accent(b) { const c = lch(rgb(b.wheel ? b.wheel[0] : b.pick || vivid(b.
 function backdrop() { // draws the theme; a soft gradient sits behind it in case the browser cannot
   B = look(); document.body.classList.toggle('light', B.mode === 'light'); accent(B); grain(B.id === 'home'); if (B.key === drawnKey) return; drawnKey = B.key; const pic = $('pic').style; pic.backgroundColor = B.c[0]; pic.backgroundImage = B.kind === 'photo' ? `url(${mine.src})` : mesh(B.c);
   const live = open === 'theme' && picking; ready = !!bg && (B.kind !== 'photo' || bg.load(B.key, mine.img)); if (!ready) { glc.style.opacity = 0; return; }
-  if (!live && W && glc.style.opacity === '1') { const old = $('old'); old.width = glc.width; old.height = glc.height; bg.draw(clock(), lastB || B, glS); old.getContext('2d').drawImage(glc, 0, 0); old.getAnimations().forEach(a => a.cancel()); old.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 500, easing: 'ease-out', fill: 'forwards' }); } // the old theme fades into the new one
+  if (!live && W && glc.style.opacity === '1' && !document.body.classList.contains('wait')) { const old = $('old'); old.width = glc.width; old.height = glc.height; bg.draw(clock(), lastB || B, glS); old.getContext('2d').drawImage(glc, 0, 0); old.getAnimations().forEach(a => a.cancel()); old.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 500, easing: 'ease-out', fill: 'forwards' }); } // the old theme fades into the new one
   lastB = B; if (W) fitGL(); glc.style.opacity = 1;
 }
 let lastB = null;
@@ -321,14 +322,32 @@ const start = d => {
   if (S.bg.id === 'custom') toColor(S.bg.pick); dock(); render(); const ro = new ResizeObserver(size); ro.observe(document.documentElement); ro.observe(wc); requestAnimationFrame(loop);
   Promise.all(FONTS.map(f => document.fonts.load(`${f[2]} 30px "${f[1]}"`))).catch(() => { }).finally(() => { fitTitle(); drawAll(clock()); });
 };
+// the picture friends see in a text message: this wheel's theme, title and names
+const pics = {}, pic = src => pics[src] ||= new Promise((y, n) => { const i = new Image(); i.onload = () => y(i); i.onerror = n; i.src = src; });
+async function card() {
+  const w = 1200, h = 630, c = cv(w, h), g = c.getContext('2d'), b = look(), light = b.mode === 'light', R = 268, x = 876, y = 334; g.imageSmoothingQuality = 'high';
+  if (b.kind === 'photo') { const i = mine.img, k = Math.max(w / i.naturalWidth, h / i.naturalHeight); g.drawImage(i, (w - i.naturalWidth * k) / 2, (h - i.naturalHeight * k) / 2, i.naturalWidth * k, i.naturalHeight * k); } else g.drawImage(paintBG(cv(1, 1), w * 1.5, h * 1.5, b, 1150).canvas, 0, 0, w, h);
+  const calmBG = ['lights', 'mesh', 'clouds'].includes(b.kind), tint = light ? '#ffffff' : b.kind === 'photo' ? '#08070c' : dark(b.c[0], .4), v = g.createLinearGradient(0, 0, 780, 0), a = calmBG ? .42 : .74; v.addColorStop(0, alpha(tint, a)); v.addColorStop(.66, alpha(tint, a * .8)); v.addColorStop(1, alpha(tint, 0)); g.fillStyle = v; g.fillRect(0, 0, w, h);
+  g.save(); g.shadowColor = 'rgba(5,0,25,.5)'; g.shadowBlur = 80; g.shadowOffsetY = 34; disc(g, x, y, R - 2, '#100a2c'); g.restore(); paintWheel(g, x, y, R, S, -.25);
+  if (S.hub !== 'theme') { const r = R * .285; g.save(); g.beginPath(); g.arc(x, y, r, 0, TAU); g.clip(); if (S.hub === 'photo') { const i = await pic(S.pic), k = Math.max(r * 2 / i.naturalWidth, r * 2 / i.naturalHeight); g.drawImage(i, x - i.naturalWidth * k / 2, y - i.naturalHeight * k / 2, i.naturalWidth * k, i.naturalHeight * k); } else { g.fillStyle = S.hub; g.fillRect(x - r, y - r, r * 2, r * 2); } g.restore(); }
+  const p = R * .267; g.save(); g.shadowColor = 'rgba(0,0,0,.45)'; g.shadowBlur = 14; g.shadowOffsetY = 8; g.drawImage(pointerPic(S, S.ptr) || await pic(`art/${S.ptr}.webp`), x - p / 2, y - R - R * .09, p, p); g.restore();
+  // the title, as large as fits in three lines, in its own lettering
+  const t = document.createElement('span'); t.style.cssText = face(S.font) + ';position:absolute;visibility:hidden;font-size:100px'; t.textContent = 'a'; document.body.append(t); const q = getComputedStyle(t), kind = [q.fontWeight, q.fontFamily, parseFloat(q.letterSpacing) || 0, q.fontVariantCaps, parseFloat(q.webkitTextStrokeWidth) || 0]; t.remove(); await document.fonts.load(`${kind[0]} 100px ${kind[1]}`).catch(() => { });
+  const font = f => { g.font = `${kind[3] === 'small-caps' ? 'small-caps ' : ''}${kind[0]} ${f}px ${kind[1]}`; g.letterSpacing = kind[2] * f / 100 + 'px'; if (S.font === 'Classic') { g.fontStretch = 'expanded'; g.letterSpacing = -f * .035 + 'px'; } }, words = (S.title || 'Spin the wheel').split(' '), room = 520;
+  const wrap = f => { font(f); const l = []; let s = ''; for (const o of words) { const n = s ? s + ' ' + o : o; if (s && g.measureText(n).width > room) { l.push(s); s = o; } else s = n; } l.push(s); return l; };
+  let f = 128, l = wrap(f); while (f > 34 && (l.length > 3 || l.some(s => g.measureText(s).width > room))) l = wrap(f -= 4); font(f);
+  const step = f * 1.04, top = h / 2 + 46 - step * (l.length - 1) / 2; g.fillStyle = light ? '#0b0b0d' : '#fff'; g.strokeStyle = g.fillStyle; g.lineWidth = kind[4] * f / 100; g.lineJoin = 'round'; g.textBaseline = 'middle'; l.forEach((s, i) => { g.fillText(s, 64, top + i * step); if (kind[4]) g.strokeText(s, 64, top + i * step); });
+  g.drawImage(await pic(light ? 'art/logo-dark.webp?v=4' : 'art/logo.webp'), 56, 34, 112, 112); return c;
+}
 // how a saved wheel looks in the list: its own theme, and its title in its own lettering
 const cover = d => { const s = d?.s; if (!s?.bg) return null; const t = byId[s.bg.id], c = s.bg.c, b = t || (Array.isArray(c) && c.length === 4 && c.every(x => /^#[0-9a-f]{6}$/i.test(x)) ? { id: 'own' + c.join(), kind: 'mesh', mode: s.bg.mode, c, a: [s.bg.mode === 'dark' ? 6 : 5, 0, 0, 0], key: c.join() } : null), pic = s.bg.id === 'photo' && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(d.photo || '') ? d.photo : '';
   if (!pic && !b) return null; const light = !pic && b.mode === 'light', veil = pic ? 'rgba(8,7,12,.42)' : alpha(light ? '#ffffff' : dark(b.c[0], .35), ['lights', 'mesh', 'clouds'].includes(b.kind) ? .12 : .5);
   return { light, font: FONTS.some(f => f[0] === s.font) ? face(s.font) : '', image: `linear-gradient(${veil},${veil}),url(${pic || themeThumb(720, 224, b, 900).toDataURL('image/jpeg', .85)})` }; };
 // what net.js may use
-Object.defineProperties(app, Object.getOwnPropertyDescriptors({ cover, get S() { return S; }, get spinning() { return spinning; }, set, toast, render, preview, turn, get photo() { return S.bg.id === 'photo' && mine ? mine.src : ''; },
+Object.defineProperties(app, Object.getOwnPropertyDescriptors({ cover, card, sent, get S() { return S; }, get spinning() { return spinning; }, set, toast, render, preview, turn, get photo() { return S.bg.id === 'photo' && mine ? mine.src : ''; },
   // shows a wheel that came from the server; src is its background photo, if it has one
   load(s, src) { const go = () => { drawnKey = ''; S = mend(fresh(), copy(s)); if (S.bg.id === 'photo' && !mine) S.bg = { id: 'home' }; if (S.hub === 'photo' && !S.pic) S.hub = 'theme'; delete S.photo; if (S.bg.id === 'custom' && S.bg.pick && !app.guest) toColor(S.bg.pick); photo = null; render(); };
     if (src && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(src) && mine?.src !== src) { const im = new Image(); im.onload = () => { mine = { img: im, src, n: Date.now() }; go(); }; im.onerror = go; im.src = src; } else go(); } }));
+try { app.look = !!sent && !localStorage.getItem(KEY); } catch { app.look = !!sent; } // only looking at a friend's wheel: nothing is kept until they make it theirs
 window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data);
 }
