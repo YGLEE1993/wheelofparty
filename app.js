@@ -54,7 +54,13 @@ function size() {
   fitGL(); const w = wc.clientWidth, q = Math.min(2, devicePixelRatio || 1); wc.width = wc.height = w * q; wc.getContext('2d').setTransform(q, 0, 0, q, 0, 0); drawAll(clock());
 }
 function drawWheel() { const g = wc.getContext('2d'), w = wc.clientWidth; if (!w) return; g.clearRect(0, 0, w, w); paintWheel(g, w / 2, w * .49, w * .468, S, rot); }
-function fitGL() { if (!B) return; const sharp = CRISP.split(' ').includes(B.kind); glS = sharp ? Math.min(2, devicePixelRatio || 1, 2600 / Math.max(W, H)) : Math.min(1, 1600 / Math.max(W, H)); glc.width = Math.round(W * glS); glc.height = Math.round(H * glS); if (ready) bg.draw(clock(), B, glS); }
+// fine 35mm film grain over the glow themes: one small tile at full screen sharpness, moved about like frames of film
+let film = 0; function grain(on) {
+  const el = $('grain'); el.hidden = !on; if (!on || film) return; film = 1; const N = 384, c = cv(N, N), g = c.getContext('2d'), q = rng(35), d = g.createImageData(N, N), v = Float32Array.from({ length: N * N }, () => q() + q() + q() - 1.5), at = (x, y) => v[(y + N) % N * N + (x + N) % N];
+  for (let y = 0, i = 0; y < N; y++) for (let x = 0; x < N; x++, i += 4) { const k = at(x, y) * .5 + (at(x - 1, y) + at(x + 1, y) + at(x, y - 1) + at(x, y + 1)) * .22; d.data[i] = d.data[i + 1] = d.data[i + 2] = Math.max(0, Math.min(255, 128 + k * 150)); d.data[i + 3] = 255; }
+  g.putImageData(d, 0, 0); el.style.backgroundImage = `url(${c.toDataURL()})`; el.style.backgroundSize = N / Math.min(2, Math.max(1, devicePixelRatio || 1)) + 'px';
+}
+function fitGL() { if (!B) return; grain(B.kind === 'lights'); const sharp = CRISP.split(' ').includes(B.kind); glS = sharp ? Math.min(2, devicePixelRatio || 1, 2600 / Math.max(W, H)) : Math.min(1, 1600 / Math.max(W, H)); glc.width = Math.round(W * glS); glc.height = Math.round(H * glS); if (ready) bg.draw(clock(), B, glS); }
 // selected boxes get a border in the theme's own color, kept bright on dark themes and deep on light ones
 function accent(b) { const c = lch(rgb(b.wheel ? b.wheel[0] : b.pick || vivid(b.c))), day = b.mode === 'light', k = document.body.style; k.setProperty('--ring', unlch(day ? .46 : .84, Math.min(c[1], day ? .17 : .12), c[2])); k.setProperty('--glass', alpha(day ? '#ffffff' : dark(b.c[0], .35), day ? .42 : .4)); const plain = ['lights', 'mesh', 'clouds'].includes(b.kind), tint = alpha(day ? '#ffffff' : dark(b.c[0], .35), day ? .66 : .56); k.setProperty('--box', plain ? '' : tint); k.setProperty('--boxon', plain ? 'transparent' : tint); } // busy themes get a frosted title box so the words stay easy to read
 function backdrop() { // draws the theme; a soft gradient sits behind it in case the browser cannot

@@ -18,8 +18,8 @@ const KIND = {
    o=v-vec2(.5*cos(w+4.2),.36*sin(2.*w+4.2))*k;c=mix(c,D,.7*exp(-dot(o,o)*3.6));o=v-vec2(.38*cos(w-.25),.38*sin(w-.25))*k;c=mix(c,lC,.3*exp(-dot(o,o)*9.));
    float an=.5+a.y*.9,cs=cos(an),sn=sin(an);vec2 z=mat2(cs,-sn,sn,cs)*(p+.12*vec2(n(p*1.1+sd+C),n(p*1.1+sd+5.-C)));
    for(int i=0;i<4;i++){float j=float(i),f=z.y+.62-.4*j-.25*sin(z.x*1.9+(i==1?-2.:2.)*w+j*2.1)-.09*sin(z.x*3.7-3.*w+j*1.7)-.18*sin(2.*w+j*1.9),b=smoothstep(-.13,.07,f)*exp(-max(f,0.)*3.4),e=smoothstep(-.42,-.05,f)*(1.-smoothstep(-.07,.05,f));
-    vec3 K=i==0?A:i==1?mix(c3,lC,.38+.3*sin(w)):i==2?mix(D,c2,.3):lA;c=mix(c,mix(c0*1.3,c1,mix(.3,.5,day)),e*mix(.66,.4,day));c=mix(c,K*mix(1.08,1.03,day),b*mix(.86,.8,day));c+=(K*.8+.2*lC)*mix(.24,.08,day)*exp(-pow((f-.05)*9.,2.));}
-   c=max(mix(vec3(dot(c,vec3(.3,.6,.1))),c,mix(1.22,1.15,day)),0.);`,
+    vec3 K=i==0?A:i==1?mix(c3,lC,.38+.3*sin(w)):i==2?mix(D,c2,.3):lA;c=mix(c,mix(c0*1.3,c1,mix(.3,.5,day)),e*mix(.76,.46,day));c=mix(c,K*mix(1.08,1.03,day),b*mix(.86,.8,day));c+=(K*.8+.2*lC)*mix(.34,.1,day)*exp(-pow((f-.05)*9.,2.));}
+   c=max(mix(vec3(dot(c,vec3(.3,.6,.1))),c,mix(1.22,1.15,day)),0.);c=mix(c,c*c*(3.-2.*min(c,1.)),mix(.3,.12,day));c*=1.07-mix(.5,.1,day)*dot(u-.5,u-.5);`,
   photo: `float k=(R.x/R.y)/(I.x/I.y);vec2 s=k>1.?vec2(1.,1./k):vec2(k,1.);vec2 z=(u-.5)*s/(1.05+.02*sin(t*.09))+.5;c=texture2D(x,vec2(z.x,1.-z.y)).rgb;`,
   mesh: `vec2 v=u-.5;v+=.1*(vec2(n(v*2.2+t*.05),n(v*2.2+9.-t*.04))-.5);c=c0;float k=a.x;
    vec2 o=vec2(.3+.14*sin(t*.11),.3+.12*cos(t*.09));c=mix(c,c1,exp(-dot(v-o,v-o)*k));

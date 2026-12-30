@@ -117,10 +117,11 @@ input[type=range]{width:100%;accent-color:var(--fg);height:30px;margin:0;display
 @media(max-width:1120px){.fonts{-webkit-mask:linear-gradient(90deg,#000 calc(100% - 34px),transparent);mask:linear-gradient(90deg,#000 calc(100% - 34px),transparent)}.fonts::after{content:"";flex:0 0 26px}}
 @media(max-width:560px){#addp{font-size:11.5px;padding:2px 7px;gap:3px;min-height:26px;top:60%}#addp svg{width:14px;height:14px}.logo span,#new{display:none}.logo img{width:56px;height:56px;margin:0}h1{font-size:44px;height:64px;padding:0 6px}}
 @media(prefers-reduced-motion:reduce){#spin{transition:none}#won{animation:none}}
+#grain{position:fixed;inset:-200px;pointer-events:none;mix-blend-mode:overlay;opacity:.2;animation:film .8s steps(1) infinite}#grain[hidden]{display:none}@keyframes film{0%{transform:translate(0,0)}12%{transform:translate(-91px,47px)}25%{transform:translate(63px,-118px)}37%{transform:translate(-37px,-73px)}50%{transform:translate(142px,29px)}62%{transform:translate(-128px,-31px)}75%{transform:translate(21px,133px)}87%{transform:translate(97px,-59px)}}@media (prefers-reduced-motion:reduce){#grain{animation:none}}
 </style>
 </head>
 <body>
-<div id="pic"></div><canvas id="gl" aria-hidden="true"></canvas><canvas id="old" aria-hidden="true"></canvas><canvas id="scene" aria-hidden="true"></canvas><canvas id="fx" aria-hidden="true"></canvas>
+<div id="pic"></div><canvas id="gl" aria-hidden="true"></canvas><canvas id="old" aria-hidden="true"></canvas><div id="grain" aria-hidden="true" hidden></div><canvas id="scene" aria-hidden="true"></canvas><canvas id="fx" aria-hidden="true"></canvas>
 <header class="top">
   <div class="logo" role="img" aria-label="Wheel of Party"><img class="l" src="art/logo.webp" alt=""><img class="d" src="art/logo-dark.webp" alt=""><span>wheel of party</span></div>
   <button id="new">New</button><button id="undo" disabled>Undo</button><button id="save" class="go">Save</button><!-- live wheels need the server (see site/); take "hidden" off to bring the button back --><button id="live" class="go" hidden>Go live</button>
