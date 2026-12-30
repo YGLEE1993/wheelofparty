@@ -93,7 +93,7 @@ $('svout').onclick = e => busy(e.target, async () => { try { await call('signout
 $('svback').onclick = () => step(0); $('svx').onclick = () => sv.close(); app.fresh = () => store(NOW, null);
 
 /* ---------- live ---------- */
-let ws, room = null, opts = { join: true, spin: false }, count = 0, hostHere = true, skew = 0, best = 1e9, tries = 0, over = false, late = null, timer, wait = [], pingT, retryT, sentPhoto = '';
+let ws, room = null, opts = { join: false, spin: false }, count = 0, hostHere = true, skew = 0, best = 1e9, tries = 0, over = false, late = null, timer, wait = [], pingT, retryT, sentPhoto = '';
 const gid = store('wop-guest') || (() => { const g = [...crypto.getRandomValues(new Uint8Array(12))].map(b => b.toString(16).padStart(2, '0')).join(''); store('wop-guest', g); return g; })();
 const send = m => ws?.readyState === 1 && (ws.send(JSON.stringify(m)), true), up = () => ws?.readyState === 1;
 const link = () => new URL((room.card ? 'w/' + room.card : '') + '?live=' + room.id, API).href;
@@ -114,8 +114,7 @@ function got(m) {
   else if (m.t === 'state' && !room.key) show(m.s); else if (m.t === 'photo' && !room.key) { photo = m.src; }
   else if (m.t === 'count') { count = m.n; hostHere = m.host; paint(); } else if (m.t === 'opts') { opts = m.opts; paint(); }
   else if (m.t === 'spin') { if (app.spinning) wait.push(() => turn(m)); else turn(m); }
-  else if (m.t === 'join' && room.key) { const f = () => { if (m.n <= (room.seq || 0)) return; room.seq = m.n; store(LIVE, room); app.S.entries.push(m.name); app.render(false); push(); toast(`${m.name} joined the wheel.`); }; if (app.spinning) wait.push(f); else f(); }
-  else if (m.t === 'in') { store('wop-in', { id: room.id, name: m.name }); $('gname').value = ''; paint(); } else if (m.t === 'no') { if (room.key) toast(m.say); else $('gsay').textContent = m.say; }
+  else if (m.t === 'no') { if (room.key) toast(m.say); else $('gsay').textContent = m.say; }
   else if (m.t === 'end') stop(true);
 }
 function connect() {
@@ -131,12 +130,12 @@ function begin(r) { room = r; over = false; tries = 0; count = 0; sentPhoto = ''
 const people = n => n === 1 ? '1 guest is here' : `${n} guests are here`;
 function paint() {
   if (!app.guest) {
-    const on = !!room; $('live').hidden = !on; $('live').textContent = on ? `Live: ${count}` : 'Go live'; $('live').setAttribute('aria-label', on ? `Live wheel, ${people(count)}` : 'Go live'); if (!on) return;
-    $('lvn').textContent = up() ? `Anyone with this link can watch and join. ${count ? people(count) + '.' : 'No guests yet.'}` : 'Reconnecting...'; $('ojoin').checked = opts.join; $('ospin').checked = opts.spin; return;
+    const on = !!room; $('live').hidden = !on; $('live').textContent = on ? `Live ${count}` : 'Go live'; $('live').setAttribute('aria-label', on ? `Live wheel, ${people(count)}` : 'Go live'); if (!on) return;
+    $('lvn').textContent = up() ? `Anyone with this link can watch live. ${count ? people(count) + '.' : 'No guests yet.'}` : 'Reconnecting...'; $('ospin').checked = opts.spin; return;
   }
-  const inn = store('wop-in'), me = inn?.id === room?.id && app.S.entries.includes(inn.name) ? inn.name : '', on = up() && !over; document.body.classList.toggle('gspin', opts.spin && on); document.body.classList.toggle('over', over);
-  if (!app.spinning) $('spin').disabled = !opts.spin || !on; $('f-join').hidden = over || !opts.join || !!me; $('gown').hidden = !over;
-  $('gsay').textContent = over ? 'This live wheel has ended.' : !on ? 'Connecting...' : !hostHere ? 'The host stepped away. The wheel will wait.' : me ? `You are on the wheel as ${me}. ${people(count)}.` : `${people(count)}.${opts.spin ? '' : ' The host spins the wheel.'}`;
+  const on = up() && !over; document.body.classList.toggle('gspin', opts.spin && on); document.body.classList.toggle('over', over);
+  if (!app.spinning) $('spin').disabled = !opts.spin || !on; $('gown').hidden = !over;
+  $('gsay').textContent = over ? 'This live wheel has ended.' : !on ? 'Connecting...' : !hostHere ? 'The host stepped away. The wheel will wait.' : `${people(count)}.${opts.spin ? '' : ' The host spins the wheel.'}`;
 }
 function sheet() {
   const u = link(), local = ['localhost', '127.0.0.1'].includes(location.hostname); $('link').value = u; $('lvw').hidden = !local; $('lvw').textContent = 'Test address: this link only opens on this computer.'; $('qr').hidden = local;
@@ -146,11 +145,10 @@ function sheet() {
 $('live').onclick = () => busy($('live'), async () => { if (room) return sheet(); await ready; if (!cfg) return toast('Live wheels need the site\'s server, and this copy does not have one.'); if (app.spinning) return; try { const card = await upload().then(m => m.id, () => ''), r = { ...await call('live', 'POST', {}), card }; store(LIVE, r); begin(r); sheet(); } catch (e) { toast(e.message); } });
 const mark = say => { $('lcopy').textContent = say; setTimeout(() => { $('lcopy').textContent = 'Copy'; }, 1800); };
 $('lcopy').onclick = async () => { try { await navigator.clipboard.writeText($('link').value); mark('Copied'); } catch { $('link').select(); mark(document.execCommand('copy') ? 'Copied' : 'Press copy'); } }; $('link').onfocus = () => $('link').select();
-$('lshare').onclick = () => navigator.share({ title: app.S.title || 'Wheel of Party', text: 'Join my wheel', url: $('link').value }).catch(() => { });
-$('ojoin').onchange = $('ospin').onchange = () => { opts = { join: $('ojoin').checked, spin: $('ospin').checked }; if (!send({ t: 'opts', ...opts })) toast('Reconnecting. Try again in a moment.'); };
-$('lend').onclick = () => { if ($('lend').textContent !== 'End for everyone?') { $('lend').textContent = 'End for everyone?'; setTimeout(() => { $('lend').textContent = 'End live wheel'; }, 4000); return; } if (!send({ t: 'end' })) toast('Reconnecting. Try again in a moment.'); };
+$('lshare').onclick = () => navigator.share({ title: app.S.title || 'Wheel of Party', text: 'Watch my wheel spin live', url: $('link').value }).catch(() => { });
+$('ospin').onchange = () => { opts = { join: false, spin: $('ospin').checked }; if (!send({ t: 'opts', ...opts })) toast('Reconnecting. Try again in a moment.'); };
+$('lend').onclick = () => { if ($('lend').textContent !== 'End for all?') { $('lend').textContent = 'End for all?'; setTimeout(() => { $('lend').textContent = 'End live wheel'; }, 4000); return; } if (!send({ t: 'end' })) toast('Reconnecting. Try again in a moment.'); };
 $('lvx').onclick = () => $('liver').close(); for (const d of [sv, sh, $('liver')]) d.addEventListener('click', e => { if (e.target === d) d.close(); });
-$('f-join').onsubmit = e => { e.preventDefault(); const name = $('gname').value.trim(); if (!name) { $('gsay').textContent = 'Type your name first.'; return $('gname').focus(); } if (!send({ t: 'join', name })) $('gsay').textContent = 'Connecting. Try again in a moment.'; };
 
 const id = new URLSearchParams(location.search).get('live');
 if (id !== null) {
