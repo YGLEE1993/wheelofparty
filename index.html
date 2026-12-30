@@ -123,7 +123,7 @@ input[type=range]{width:100%;accent-color:var(--fg);height:30px;margin:0;display
 <body>
 <div id="pic"></div><canvas id="gl" aria-hidden="true"></canvas><canvas id="old" aria-hidden="true"></canvas><div id="grain" aria-hidden="true" hidden></div><canvas id="scene" aria-hidden="true"></canvas><canvas id="fx" aria-hidden="true"></canvas>
 <header class="top">
-  <div class="logo" role="img" aria-label="Wheel of Party"><img class="l" src="art/logo.webp" alt=""><img class="d" src="art/logo-dark.webp?v=2" alt=""><span>wheel of party</span></div>
+  <div class="logo" role="img" aria-label="Wheel of Party"><img class="l" src="art/logo.webp" alt=""><img class="d" src="art/logo-dark.webp?v=4" alt=""><span>wheel of party</span></div>
   <button id="new">New</button><button id="undo" disabled>Undo</button><button id="save" class="go">Save</button><!-- live wheels need the server (see site/); take "hidden" off to bring the button back --><button id="live" class="go" hidden>Go live</button>
 </header>
 <main>
@@ -154,7 +154,7 @@ input[type=range]{width:100%;accent-color:var(--fg);height:30px;margin:0;display
 <button id="back" class="go" hidden>Back to editing</button>
 <div id="cp" role="dialog" aria-label="Pick a color" hidden><div id="cpsv" tabindex="0" role="slider" aria-label="Shade. Use the arrow keys." aria-valuenow="0"><i id="cpdot"></i></div><input type="range" id="cphue" min="0" max="359" aria-label="Color"><div class="cprow"><i id="cpnow"></i><input id="cphex" maxlength="7" spellcheck="false" aria-label="Color code"><button id="cpdel">Remove</button><button id="cpok" class="go">Done</button></div></div>
 <dialog id="saver" aria-labelledby="svh"><button id="svx" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
-<img class="mk l" src="art/logo.webp" alt=""><img class="mk d" src="art/logo-dark.webp?v=2" alt="">
+<img class="mk l" src="art/logo.webp" alt=""><img class="mk d" src="art/logo-dark.webp?v=4" alt="">
 <form id="f-who" novalidate><h2 id="svh">Save your wheel</h2><p>Enter your phone number or email and we will send you a code. No password needed.</p><input type="text" id="who" aria-label="Phone number or email" placeholder="Phone number or email" autocomplete="username" autocapitalize="off" maxlength="200"><button class="go">Send code</button></form>
 <form id="f-code" novalidate hidden><h2>Enter your code</h2><p id="sent"></p><input type="text" id="code" inputmode="numeric" aria-label="6-digit code" autocomplete="one-time-code" maxlength="6"><button class="go">Save wheel</button><button type="button" id="svback" class="plain">Use another number or email</button></form>
 <form id="f-list" novalidate hidden><h2>Your wheels</h2><p id="me"></p><ul id="mine"></ul><button class="go">Done</button><div class="row two"><button type="button" id="svcopy">Save as a copy</button><button type="button" id="svout">Sign out</button></div></form>
