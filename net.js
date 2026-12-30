@@ -57,8 +57,12 @@ async function home(on = true) {
   const cur = store(NOW); $('hlist').replaceChildren(plus, ...wheels.map(w => tile(w, cur, () => home()))); $('hsay').textContent = !wheels.length ? 'Wheels you save show up here.' : accounts() ? '' : 'Saved on this device.';
   document.body.classList.add('hm'); $('home').hidden = false; if (!was) { scrollTo(0, 0); $('hnew').focus({ preventScroll: true }); }
 }
-// after every save, the wheel shows up first among the others; Saved is said for two seconds
-async function landed() { $('won').hidden = true; await home(); const p = $('hsay'), then = p.textContent; p.textContent = 'Saved'; setTimeout(() => { if (p.textContent === 'Saved') p.textContent = then; }, 2000); }
+// after every save, the wheel shows up first among the others, with Saved on its own card for a moment
+async function landed() {
+  $('won').hidden = true; await home(); const card = $('hlist').querySelector('.cur'); if (!card) return;
+  const m = document.createElement('span'); m.className = 'ok'; m.setAttribute('role', 'status'); card.after(m); m.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.500 4.500L19 7.500"/></svg>Saved';
+  card.scrollIntoView({ block: 'nearest' }); setTimeout(() => { m.classList.add('bye'); setTimeout(() => m.remove(), 350); }, 2500);
+}
 // a quick tap is too short to see the press, so the logo always finishes its spring
 $('hbtn').addEventListener('click', () => { if (!matchMedia('(prefers-reduced-motion: reduce)').matches) $('hbtn').animate([{ transform: 'scale(.86)' }, { transform: 'scale(1.13)', offset: .32 }, { transform: 'scale(.96)', offset: .58 }, { transform: 'scale(1.03)', offset: .8 }, { transform: 'scale(1)' }], { duration: 560, easing: 'ease-out' }); });
 $('hbtn').onclick = () => { if (app.sent) { location.href = document.baseURI; return; } home(!document.body.classList.contains('hm')); };

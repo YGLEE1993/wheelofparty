@@ -254,6 +254,14 @@ $('new').onclick = () => { photo = null; picking = false; set(s => { for (const 
 $('back').onclick = () => preview(false);
 const shut = () => { picking = false; open = small.matches ? '' : 'names'; panel(); };
 $('dock').onclick = e => { const b = e.target.closest('button'); if (!b) return; const d = b.dataset.d; if (d === 'prev') return preview(true); if (open === d) return shut(); open = d; filter = 'All'; chipX = 0; picking = false; $('panel').scrollTop = 0; panel(); };
+// a tap anywhere outside the open panel closes it. The bar below, Undo, the color picker and the winner box are left alone, and a drag is not a tap
+let away = null;
+addEventListener('pointerdown', e => { const t = e.target; away = e.isPrimary && !e.button && open && (small.matches || open !== 'names') && !cpOff && !document.querySelector('dialog[open]') && !document.body.classList.contains('hm') && t.closest && !t.closest('#panel,#dock,#undo,#cp,#won,#toast') ? [e.clientX, e.clientY] : null; }, true);
+addEventListener('pointercancel', () => { away = null; }, true);
+addEventListener('pointerup', e => {
+  const a = away; away = null; if (!a || !open || Math.hypot(e.clientX - a[0], e.clientY - a[1]) > 10) return; shut();
+  if (small.matches && e.target.closest('#wheel,#hub')) { const no = c => { c.stopPropagation(); c.preventDefault(); }; addEventListener('click', no, { capture: true, once: true }); setTimeout(() => removeEventListener('click', no, true), 350); } // on a small screen this tap only closes; it does not spin
+}, true);
 let tuned = '';
 const pd = $('p-dyn');
 pd.onclick = e => {
