@@ -148,41 +148,29 @@ function paintEffect(g, W, H, t, id, C, dens = 1, big = 0) { // big: larger piec
 /* ---------- wheel ---------- */
 const readable = c => lum(c) > .32 ? INK : '#ffffff', UI = 'Archivo, system-ui, sans-serif';
 const RIMS = { chrome: ['#fdfdfe', '#8b8d92', '#17171a', '#d9dade', '#ffffff', '#5d5f64', '#0d0d0f', '#c4c6ca', '#ffffff', '#77797e', '#1c1c1f', '#eceded', '#fdfdfe'], black: ['#4a4a50', '#0b0b0d', '#0b0b0d', '#2a2a2e', '#77777e', '#0b0b0d', '#0b0b0d', '#333338', '#5b5b62', '#0b0b0d', '#0b0b0d', '#222226', '#4a4a50'], gold: ['#fff3c9', '#c98d1d', '#5d3805', '#f0c04c', '#fff6d8', '#a56c10', '#4a2b03', '#e3ad38', '#fff3c9', '#b87c16', '#6a4207', '#f6d377', '#fff3c9'], white: ['#ffffff', '#e4e4e8', '#cfcfd6', '#f4f4f6', '#ffffff', '#dadae0', '#c8c8d0', '#f0f0f3', '#ffffff', '#dedee4', '#d0d0d8', '#f6f6f8', '#ffffff'] };
-// the rim and pointer are made of the same stuff as the theme: folded paper, satin ribbon, foil, glitter, mirror tiles, cord, wax, bulbs or glass
-const STUFF = { collage: 'paper', paper: 'paper', hills: 'paper', silk: 'satin', drape: 'satin', foil: 'foil', glitter: 'glitter', stars: 'glitter', disco: 'mirror', stripe: 'cord', bokeh: 'bulbs' };
 // polished gold and silver, from deepest shade to brightest light
 const LEAF = { gold: ['#3a1f02', '#7f4a0a', '#b87a18', '#dba63a', '#f6d77c', '#fff3c4', '#fffdf4'], silver: ['#1f2228', '#565c68', '#8b919d', '#b7bcc6', '#dde0e6', '#f6f7fa', '#ffffff'] };
 const tone = (l, v) => { v = Math.max(0, Math.min(.9999, v)) * (l.length - 1); const i = Math.floor(v); return mix(l[i], l[i + 1], v - i); };
 const SHEEN = [.95, .74, .5, .3, .46, .66, .52, .28, .2, .42, .98, .7, .44, .3, .5, .72, .56, .34, .24, .5, .95]; // light and dark around a turned metal ring
 const one = c => Array.isArray(c) ? c[0] : c;
+const metal = c => [dark(c, .8), dark(c, .52), dark(c, .22), c, lite(c, .4), lite(c, .78), lite(c, .96)];
+const SILVERS = ['noir', 'mirror', 'silverfoil', 'stardust', 'opal'], GOLDS = ['paperchain', 'candlelight', 'velvet', 'ivory', 'midnight', 'emerald', 'champagne', 'goldtinsel', 'twinkle', 'champagnepop'];
 function rimOf(S) {
-  if (S.rim[0] === '#') { const c = S.rim; return { m: 'metal', cols: [dark(c, .8), dark(c, .52), dark(c, .22), c, lite(c, .4), lite(c, .78), lite(c, .96)] }; } // your own color, as polished metal
+  if (S.rim[0] === '#') return { m: 'metal', cols: metal(S.rim) }; // your own color, as polished metal
   if (LEAF[S.rim]) return { m: 'metal', cols: LEAF[S.rim] };
   if (RIMS[S.rim]) return { stops: RIMS[S.rim], tint: { gold: '#d99a1e', black: '#26262b', white: '#eceaf0' }[S.rim] };
   const b = byId[S.bg.id] || S.bg, day = b.mode === 'light', c = b.c || S.wheel; if (b.kind === 'home' || b.kind === 'lights') return { m: 'metal', cols: LEAF.silver }; if (b.id === 'chrome') return { stops: RIMS.chrome };
-  const m = b.id === 'candlelight' ? 'wax' : STUFF[b.kind] || 'glass';
-  const cols = m === 'wax' ? ['#f7a3ac', '#fff1e0'] : m === 'bulbs' ? ['#4a1512', '#ffd58a'] : m === 'cord' ? [c[0], c[1]] : m === 'mirror' ? ['#8f9ac8', '#f4f6ff', '#f0b3dc'] : m === 'foil' ? [c[1], c[3], c[0]] : m === 'glitter' ? [b.kind === 'stars' ? '#33408c' : c[1], c[3], c[2]] : m === 'satin' ? [day ? c[1] : lite(c[1], .1), c[2]] : m === 'paper' ? (b.art?.s === 'chains' ? b.art.cols : [b.art ? one(b.art.cols[0]) : c[day ? 2 : 1]]) : [day ? c[1] : lite(c[2], .08)];
-  return { m, cols };
+  if (SILVERS.includes(b.id)) return { m: 'metal', cols: LEAF.silver }; if (GOLDS.includes(b.id)) return { m: 'metal', cols: LEAF.gold };
+  return { m: 'metal', cols: metal(b.kind === 'stripe' || b.kind === 'collage' ? S.wheel[0] : day ? c[1] : lite(c[2], .08)) }; // every other theme: one smooth ring in its own color
 }
 const tube = (g, r, R, k = 1) => { const q = g.createRadialGradient(0, 0, r, 0, 0, R); [[0, 0, .42], [.22, 0, .08], [.5, 1, .1], [.66, 1, .42], [.8, 1, .08], [1, 0, .4]].forEach(([p, w, a]) => q.addColorStop(p, `rgba(${w ? '255,255,255' : '20,6,16'},${a * k})`)); g.fillStyle = q; g.fillRect(-R, -R, R * 2, R * 2); };
 const wedge = (g, a, b, r, R, lean, f) => { g.fillStyle = f; g.beginPath(); g.arc(0, 0, R, a + lean, b + lean); g.arc(0, 0, r, b, a, true); g.closePath(); g.fill(); };
 function rimPic(m, cols, R, r, S) { // one still picture of the rim, kept until the theme or size changes
   return cached(['rim', m, cols, R, r, S].join(), R * 2 + 4, R * 2 + 4, S, g => {
-    g.scale(S, S); g.translate(R + 2, R + 2); const q = rng(9), c = cols[0], W = R - r; g.save(); g.beginPath();
-    if (m === 'paper') { const n = Math.max(40, Math.round(TAU * R / Math.max(5, W * .52) / 2) * 2); for (let i = 0; i < n * 2; i++) { const a = i / n / 2 * TAU, z = i % 2 ? R * .984 : R; g.lineTo(Math.cos(a) * z, Math.sin(a) * z); } g.closePath(); g.arc(0, 0, r, 0, TAU, true); g.clip(); // accordion folds, like a paper fan
-      for (let i = 0; i < n; i++) { const a = i / n * TAU, w = TAU / n, k = cols.length > 1 ? cols[Math.floor(i / n * 18) % cols.length] : c, l = .1 * Math.cos(a + 2.2); wedge(g, a, a + w / 2 + .002, r, R, 0, shade(k, .2 + l + q() * .05)); wedge(g, a + w / 2, a + w + .002, r, R, 0, shade(k, -.17 + l - q() * .05)); }
-      const v = g.createRadialGradient(0, 0, r, 0, 0, R); v.addColorStop(0, 'rgba(30,8,16,.4)'); v.addColorStop(.35, 'rgba(30,8,16,.04)'); v.addColorStop(1, 'rgba(255,255,255,.12)'); g.fillStyle = v; g.fillRect(-R, -R, R * 2, R * 2); g.restore(); return; }
+    g.scale(S, S); g.translate(R + 2, R + 2); const c = cols[0]; g.save(); g.beginPath();
     g.arc(0, 0, R, 0, TAU); g.arc(0, 0, r, 0, TAU, true); g.clip(); g.fillStyle = c; g.fillRect(-R, -R, R * 2, R * 2);
-    if (m === 'satin') { const n = Math.round(TAU * R / (W * 1.9)), w = TAU / n, z = 9; for (let i = 0; i < n; i++) for (let k = 0; k < z; k++) { const u = k / (z - 1), a = (i + k / z) * w, l = Math.sin(u * Math.PI) ** 1.5; wedge(g, a, a + w / z + .004, r, R, w * .8, u < .08 ? shade(c, -.42) : mix(shade(c, -.2), mix(c, cols[1], .5), l)); } tube(g, r, R, .75); }
-    else if (m === 'foil') { const n = Math.round(TAU * R / Math.max(1.6, W * .16)); for (let i = 0; i < n; i++) { const a = i / n * TAU, k = q(), l = .5 + .5 * Math.sin(a * 9 + 2 * Math.sin(a * 5)); wedge(g, a, a + TAU / n * 1.3, r, R, (q() - .5) * .03, k * .6 + l * .5 > .78 ? mix(c, cols[1], .35 + k * .55) : mix(cols[2], c, .3 + k * .7)); } tube(g, r, R, .45); }
-    else if (m === 'metal') { const f = g.createConicGradient(-2.2, 0, 0); SHEEN.forEach((v, i, l) => f.addColorStop(i / (l.length - 1), tone(cols, v))); g.fillStyle = f; g.fillRect(-R, -R, R * 2, R * 2);
-      for (let d = r; d < R; d += .7) { g.strokeStyle = q() > .5 ? `rgba(255,255,255,${q() * .1})` : alpha(cols[0], q() * .12); g.lineWidth = .7; g.beginPath(); g.arc(0, 0, d, 0, TAU); g.stroke(); } // fine turning lines
+    if (m === 'metal') { const f = g.createConicGradient(-2.2, 0, 0); SHEEN.forEach((v, i, l) => f.addColorStop(i / (l.length - 1), tone(cols, v))); g.fillStyle = f; g.fillRect(-R, -R, R * 2, R * 2);
       const v = g.createRadialGradient(0, 0, r, 0, 0, R); [[0, cols[0], .75], [.09, cols[6], .85], [.2, cols[5], .1], [.45, cols[6], .32], [.62, cols[5], .05], [.8, cols[0], .28], [.88, cols[6], .7], [.95, cols[1], .3], [1, cols[0], .8]].forEach(([p, k, a]) => v.addColorStop(p, alpha(k, a))); g.fillStyle = v; g.fillRect(-R, -R, R * 2, R * 2); }
-    else if (m === 'glitter') { const n = Math.min(9000, TAU * R * W * .5); for (let i = 0; i < n; i++) { const a = q() * TAU, d = r + q() * W, k = q(); g.fillStyle = k > .94 ? '#ffffff' : k > .55 ? mix(c, cols[1], .3 + q() * .6) : mix(c, k > .28 ? cols[2] : dark(c, .55), .3 + q() * .5); const z = k > .94 ? 1.5 : .7 + q() * .8; g.fillRect(Math.cos(a) * d, Math.sin(a) * d, z, z); } tube(g, r, R, .45); }
-    else if (m === 'mirror') { const rows = 2, n = Math.round(TAU * R / (W / rows)); g.fillStyle = '#2a2748'; g.fillRect(-R, -R, R * 2, R * 2); for (let k = 0; k < rows; k++) for (let i = 0; i < n; i++) { const a = (i + k * .5) / n * TAU, v = q(), l = .5 + .5 * Math.sin(a * 3 + 1); wedge(g, a + .08 * TAU / n, a + .92 * TAU / n, r + (k + .07) * W / rows, r + (k + .93) * W / rows, 0, v > .86 ? '#ffffff' : v > .74 ? cols[2] : mix(shade(c, -.35), cols[1], v * .75 + l * .3)); } tube(g, r, R, .4); }
-    else if (m === 'cord' || m === 'wax') { const n = Math.round(TAU * R / (W * 2.3) / 2) * 2, w = TAU / n; for (let i = 0; i < n; i++) wedge(g, i * w, (i + 1) * w + .002, r, R, w * 1.1, cols[i % 2]); if (m === 'cord') { g.globalAlpha = .16; for (let i = 0; i < n * 7; i++) wedge(g, i * w / 7, (i + .4) * w / 7, r, R, w * 1.1, '#2a1020'); g.globalAlpha = 1; } tube(g, r, R, m === 'wax' ? .85 : .7); }
-    else if (m === 'bulbs') { tube(g, r, R, .6); const n = Math.round(TAU * R / (W * 1.75)); for (let i = 0; i < n; i++) { const a = i / n * TAU, x = Math.cos(a) * (r + W / 2), y = Math.sin(a) * (r + W / 2); g.globalCompositeOperation = 'lighter'; glow(g, x, y, W * .95, '#ff9a3a', .6); g.globalCompositeOperation = 'source-over'; const f = g.createRadialGradient(x - W * .07, y - W * .08, 0, x, y, W * .27); f.addColorStop(0, '#fffdf2'); f.addColorStop(.55, '#ffe6a8'); f.addColorStop(1, '#f0a040'); disc(g, x, y, W * .27, f); } }
-    else { const f = g.createConicGradient(-2.2, 0, 0); [.42, .05, -.18, .12, .5, .02, -.24, .1, .42].forEach((k, i) => f.addColorStop(i / 8, shade(c, k))); g.fillStyle = f; g.fillRect(-R, -R, R * 2, R * 2); tube(g, r, R, .8); }
     g.restore();
   });
 }
@@ -190,15 +178,9 @@ function pointerPic(S, n) { // the pointer, cut from the same material as the ri
   const { m, cols, tint } = rimOf(S), a = ART[n]; if (!a) return null; const N = 240, o = cv(N, N), g = o.getContext('2d'), q = rng(4), c = cols ? cols[0] : tint; if (!c) return n === 'arrow' ? a : null; const cut = () => { g.globalCompositeOperation = 'destination-in'; g.drawImage(a, 0, 0, N, N); g.globalCompositeOperation = 'source-over'; }, light = k => { const f = g.createRadialGradient(N * .4, N * .28, 0, N * .48, N * .42, N * .55); f.addColorStop(0, `rgba(255,255,255,${.62 * k})`); f.addColorStop(.35, `rgba(255,255,255,${.1 * k})`); f.addColorStop(.7, `rgba(20,6,16,${.12 * k})`); f.addColorStop(1, `rgba(20,6,16,${.5 * k})`); g.fillStyle = f; g.fillRect(0, 0, N, N); }, stripes = (w, x) => { g.save(); g.translate(N / 2, N / 2); g.rotate(-.7); for (let i = -9; i < 9; i++) { g.fillStyle = x[(i + 90) % x.length]; g.fillRect(-N, i * w, N * 2, w + .5); } g.restore(); };
   if (m === 'metal') { g.drawImage(a, 0, 0, N, N); const d = g.getImageData(0, 0, N, N), p = d.data, T = Array.from({ length: 256 }, (_, i) => rgb(tone(cols, i / 255))); for (let i = 0; i < p.length; i += 4) { const k = T[Math.round((p[i] * 3 + p[i + 1] * 6 + p[i + 2]) / 10)]; p[i] = k[0]; p[i + 1] = k[1]; p[i + 2] = k[2]; } g.putImageData(d, 0, 0); return o; }
   g.fillStyle = c; g.fillRect(0, 0, N, N);
-  if (m === 'paper') { g.fillStyle = shade(c, .16); g.fillRect(0, 0, N / 2, N); g.fillStyle = shade(c, -.2); g.fillRect(N / 2, 0, N / 2, N); const f = g.createLinearGradient(N * .3, 0, N * .5, 0); f.addColorStop(0, 'rgba(255,255,255,0)'); f.addColorStop(1, 'rgba(255,255,255,.26)'); g.fillStyle = f; g.fillRect(0, 0, N / 2, N); }
-  else if (m === 'satin') { const f = g.createLinearGradient(N * .25, 0, N * .75, N * .3); [[0, -.25], [.3, .1], [.46, .55], [.62, .05], [.8, -.28], [1, .1]].forEach(([p, k]) => f.addColorStop(p, shade(c, k))); g.fillStyle = f; g.fillRect(0, 0, N, N); light(.4); }
-  else if (m === 'foil') { for (let x = 0; x < N; x += 7) { g.fillStyle = q() > .6 ? mix(c, cols[1], .3 + q() * .6) : mix(cols[2], c, .3 + q() * .7); g.fillRect(x, 0, 8, N); } light(.6); }
-  else if (m === 'glitter') { for (let i = 0; i < 6500; i++) { const k = q(); g.fillStyle = k > .94 ? '#ffffff' : k > .5 ? mix(c, cols[1], q()) : mix(c, k > .25 ? cols[2] : dark(c, .55), q() * .8); g.fillRect(q() * N, q() * N, 4, 4); } light(.7); }
-  else if (m === 'mirror') { g.fillStyle = '#2a2748'; g.fillRect(0, 0, N, N); for (let x = 0; x < N; x += 24) for (let y = 0; y < N; y += 24) { const v = q(); g.fillStyle = v > .85 ? '#ffffff' : v > .72 ? cols[2] : mix(shade(c, -.35), cols[1], v); g.fillRect(x + 1.5, y + 1.5, 21, 21); } light(.7); }
-  else if (m === 'cord' || m === 'wax') { stripes(m === 'wax' ? 34 : 26, cols); light(.9); }
-  else if (n === 'arrow' && lum(c) < .05) light(.35);
-  else { if (m === 'bulbs') { g.fillStyle = '#e79a34'; g.fillRect(0, 0, N, N); } g.globalCompositeOperation = 'hard-light'; g.drawImage(a, 0, 0, N, N); }
-  if (n === 'arrow' && (lum(c) < .05 || m && !['paper', 'bulbs', 'glass'].includes(m))) { g.fillStyle = 'rgba(255,255,255,.2)'; g.fillRect(0, 0, N / 2, N); g.fillStyle = 'rgba(20,6,16,.34)'; g.fillRect(N / 2, 0, N / 2, N); g.fillStyle = 'rgba(255,255,255,.5)'; g.fillRect(N / 2 - 2, 0, 2, N); }
+  if (n === 'arrow' && lum(c) < .05) light(.35);
+  else { g.globalCompositeOperation = 'hard-light'; g.drawImage(a, 0, 0, N, N); }
+  if (n === 'arrow' && lum(c) < .05) { g.fillStyle = 'rgba(255,255,255,.2)'; g.fillRect(0, 0, N / 2, N); g.fillStyle = 'rgba(20,6,16,.34)'; g.fillRect(N / 2, 0, N / 2, N); g.fillStyle = 'rgba(255,255,255,.5)'; g.fillRect(N / 2 - 2, 0, 2, N); }
   cut(); return o;
 }
 const slice = (C, i, n) => i === n - 1 && n > 1 && C[i % C.length] === C[0] ? C[Math.min(C.length - 1, 1 + (n > 3 ? 1 : 0))] : C[i % C.length];
