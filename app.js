@@ -335,7 +335,7 @@ async function card() {
   const t = document.createElement('span'); t.style.cssText = face(S.font) + ';position:absolute;visibility:hidden;font-size:100px'; t.textContent = 'a'; document.body.append(t); const q = getComputedStyle(t), kind = [q.fontWeight, q.fontFamily, parseFloat(q.letterSpacing) || 0, q.fontVariantCaps, parseFloat(q.webkitTextStrokeWidth) || 0]; t.remove(); await document.fonts.load(`${kind[0]} 100px ${kind[1]}`).catch(() => { });
   const font = f => { g.font = `${kind[3] === 'small-caps' ? 'small-caps ' : ''}${kind[0]} ${f}px ${kind[1]}`; g.letterSpacing = kind[2] * f / 100 + 'px'; if (S.font === 'Classic') { g.fontStretch = 'expanded'; g.letterSpacing = -f * .035 + 'px'; } }, words = (S.title || 'Spin the wheel').split(' '), room = 520;
   const wrap = f => { font(f); const l = []; let s = ''; for (const o of words) { const n = s ? s + ' ' + o : o; if (s && g.measureText(n).width > room) { l.push(s); s = o; } else s = n; } l.push(s); return l; };
-  let f = 128, l = wrap(f); while (f > 34 && (l.length > 3 || l.some(s => g.measureText(s).width > room))) l = wrap(f -= 4); font(f);
+  let f = 128, l = wrap(f); while (f > 34 && (l.length > 3 || l.length * f > 330 || l.some(s => g.measureText(s).width > room))) l = wrap(f -= 4); font(f);
   const step = f * 1.04, top = h / 2 + 46 - step * (l.length - 1) / 2; g.fillStyle = light ? '#0b0b0d' : '#fff'; g.strokeStyle = g.fillStyle; g.lineWidth = kind[4] * f / 100; g.lineJoin = 'round'; g.textBaseline = 'middle'; l.forEach((s, i) => { g.fillText(s, 64, top + i * step); if (kind[4]) g.strokeText(s, 64, top + i * step); });
   g.drawImage(await pic(light ? 'art/logo-dark.webp?v=4' : 'art/logo.webp'), 56, 34, 112, 112); return c;
 }
