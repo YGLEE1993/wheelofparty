@@ -299,7 +299,7 @@ pd.oninput = e => {
 const center = f => readFile(f, c => { const k = cv(320, 320), m = Math.min(c.width, c.height); k.getContext('2d').drawImage(c, (c.width - m) / 2, (c.height - m) / 2, m, m, 0, 0, 320, 320); set(s => { s.pic = k.toDataURL('image/jpeg', .86); s.hub = 'photo'; }); });
 $('hf0').onchange = e => { center(e.target.files[0]); e.target.value = ''; };
 pd.onchange = e => { held = false; const t = e.target; if (t.type !== 'file') return dockArt(); const f = t.files[0]; if (t.id === 'hf') center(f); else readFile(f, c => { photo = { ...readPhoto(c), src: c.toDataURL('image/jpeg', .8) }; set(s => Object.assign(s, copy(photo.looks[0].s), { photo: 0 })); }); };
-addEventListener('keydown', e => { if (document.querySelector('dialog[open]')) return; if (app.guest) { if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') spin(); return; } if (e.key === 'Escape' && document.body.classList.contains('pv')) preview(false); else if (e.key === 'Escape' && open && open !== 'names') shut(); if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); spin(); } });
+addEventListener('keydown', e => { if (document.querySelector('dialog[open]')) return; if (app.guest) { if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') spin(); return; } if (e.key === 'Escape' && document.body.classList.contains('hm')) return; if (e.key === 'Escape' && document.body.classList.contains('pv')) preview(false); else if (e.key === 'Escape' && open && open !== 'names') shut(); if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); spin(); } });
 small.onchange = () => { if (!small.matches && !open && !document.body.classList.contains('pv')) open = 'names'; panel(); };
 
 /* ---------- start ---------- */

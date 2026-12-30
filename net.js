@@ -42,7 +42,7 @@ function tile(w, cur, redo) {
   const li = document.createElement('li'), b = document.createElement('button'), x = document.createElement('button'), h = document.createElement('b'), t = document.createElement('small'), c = app.cover(w.data); b.type = x.type = 'button'; h.textContent = w.title; t.textContent = new Date(w.changed).toLocaleDateString([], { dateStyle: 'medium' });
   if (c) { b.style.backgroundImage = c.image; h.style.cssText = c.font; li.className = c.light ? 'day' : 'eve'; } h.style.fontSize = (w.title.length < 13 ? 36 : w.title.length < 22 ? 29 : 23) + 'px'; b.append(h, t); if (w.id === cur) { b.className = 'cur'; b.setAttribute('aria-current', 'true'); }
   const oops = e => sv.open ? err(e.message) : toast(e.message);
-  b.onclick = () => busy(b, async () => { try { const data = await shelf().get(w.id); app.set(() => { }, false); app.load(data.s, data.photo); store(NOW, w.id); sv.close(); home(false); toast(`Opened ${w.title}.`); } catch (e) { oops(e); } });
+  b.onclick = () => busy(b, async () => { try { const data = await shelf().get(w.id); app.set(() => { }, false); app.load(data.s, data.photo); store(NOW, w.id); sv.close(); home(false); $('won').hidden = true; app.preview(true); } catch (e) { oops(e); } });
   const bin = () => { x.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9.5 7V4.5h5V7M6.5 7l.8 12.5h9.4L17.5 7M10.3 11v5M13.7 11v5"/></svg>'; x.className = 'bin'; x.setAttribute('aria-label', 'Delete ' + w.title); }; bin();
   x.onclick = () => { if (x.className === 'bin') { x.textContent = 'Delete?'; x.className = 'bin sure'; x.setAttribute('aria-label', 'Yes, delete ' + w.title); setTimeout(bin, 4000); return; } busy(x, async () => { try { await shelf().del(w.id); if (cur === w.id) store(NOW, null); await redo(); } catch (e) { oops(e); } }); };
   li.append(b, x); return li;
@@ -56,7 +56,7 @@ async function home(on = true) {
   document.body.classList.add('hm'); $('home').hidden = false; if (!was) { scrollTo(0, 0); $('hnew').focus({ preventScroll: true }); }
 }
 $('hbtn').onclick = () => { if (app.sent) { location.href = document.baseURI; return; } home(!document.body.classList.contains('hm')); };
-$('hnew').onclick = () => { home(false); $('new').click(); };
+$('hnew').onclick = () => { home(false); if (document.body.classList.contains('pv')) app.preview(false); $('new').click(); };
 addEventListener('keydown', e => { if (e.key === 'Escape' && document.body.classList.contains('hm') && !document.querySelector('dialog[open]')) home(false); });
 
 /* ---------- sharing: a link that shows this wheel's own picture in a text message ---------- */
@@ -77,7 +77,8 @@ $('shcopy').onclick = async () => { const b = $('shcopy'); try { await navigator
 $('shpic').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(made.blob); a.download = (app.S.title || 'wheel of party').replace(/[^\p{L}\p{N} ]/gu, '') + '.jpg'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); };
 $('shlive').onclick = () => { sh.close(); $('live').click(); };
 $('shx').onclick = () => sh.close();
-const saved = async copy => { await put(copy); if (!sv.open) sv.showModal(); await list('Saved.'); step(2); };
+// after saving, the finished wheel is shown; the pencil goes back to editing
+const saved = async copy => { await put(copy); $('won').hidden = true; app.preview(true); if (!accounts()) return toast('Saved'); if (!sv.open) sv.showModal(); await list('Saved.'); step(2); };
 const out401 = e => { if (e.status === 401) { cfg.me = ''; if (!sv.open) sv.showModal(); step(0); err('Please sign in again.'); return true; } };
 $('save').onclick = () => busy($('save'), async () => {
   await ready; if (!accounts()) { try { await saved(); } catch (e) { toast(e.message); } return; }
@@ -156,7 +157,8 @@ if (id !== null) {
   const u = (room = { id: /^[a-z0-9]{8}$/.test(id) ? id : '' }) && room.id ? call('live/' + room.id) : Promise.reject(Object.assign(new Error(), { status: 404 }));
   paint(); u.then(() => begin(room)).catch(e => { if (e.status === 404) { over = true; paint(); } else begin(room); });
 } else if (app.look) { // a shared wheel opens ready to spin; it becomes the visitor's own copy when they choose
-  document.body.classList.add('wait'); app.preview(true); $('back').textContent = 'Make it yours'; $('back').addEventListener('click', () => { app.look = false; app.render(); $('back').textContent = 'Back to editing'; }, { once: true });
+  document.body.classList.add('wait'); app.preview(true); const bk = $('back'), pen = bk.innerHTML, say = bk.getAttribute('aria-label'); bk.textContent = 'Make it yours'; bk.className = 'go'; bk.removeAttribute('aria-label'); bk.removeAttribute('title');
+  bk.addEventListener('click', () => { app.look = false; app.render(); bk.innerHTML = pen; bk.className = 'pen'; bk.setAttribute('aria-label', say); bk.title = 'Edit'; }, { once: true });
   call('share/' + app.sent).then(d => app.load(d.data.s, d.data.photo)).catch(e => { toast(e.message); }).finally(() => document.body.classList.remove('wait'));
 } else if (!app.sent) ready.then(async () => { const r = store(LIVE); if (!r?.key || !cfg) return; try { await call('live/' + r.id); begin(r); paint(); } catch (e) { if (e.status === 404) store(LIVE, null); else begin(r); } });
 window.addEventListener('online', () => { if (room && !up() && !over) { clearTimeout(retryT); tries = 0; connect(); } });
