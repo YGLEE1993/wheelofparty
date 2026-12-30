@@ -57,7 +57,7 @@ async function home(on = true) {
   const cur = store(NOW); $('hlist').replaceChildren(plus, ...wheels.map(w => tile(w, cur, () => home()))); $('hsay').textContent = !wheels.length ? 'Wheels you save show up here.' : accounts() ? '' : 'Saved on this device.';
   document.body.classList.add('hm'); $('home').hidden = false; if (!was) { scrollTo(0, 0); $('hnew').focus({ preventScroll: true }); }
 }
-// the first time a wheel is saved, it shows up among the others; Saved is said for two seconds
+// after every save, the wheel shows up first among the others; Saved is said for two seconds
 async function landed() { $('won').hidden = true; await home(); const p = $('hsay'), then = p.textContent; p.textContent = 'Saved'; setTimeout(() => { if (p.textContent === 'Saved') p.textContent = then; }, 2000); }
 $('hbtn').onclick = () => { if (app.sent) { location.href = document.baseURI; return; } home(!document.body.classList.contains('hm')); };
 $('hnew').onclick = () => { home(false); if (document.body.classList.contains('pv')) app.preview(false); $('new').click(); };
@@ -82,7 +82,7 @@ $('shcopy').onclick = async () => { const b = $('shcopy'); try { await navigator
 $('shpic').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(made.blob); a.download = (app.S.title || 'wheel of party').replace(/[^\p{L}\p{N} ]/gu, '') + '.jpg'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); };
 $('shlive').onclick = () => { sh.close(); $('live').click(); };
 $('shx').onclick = () => sh.close();
-const saved = async copy => { const first = !store(NOW); await put(copy); stamp(); if (!accounts()) return first ? landed() : undefined; if (!sv.open) sv.showModal(); await list('Saved.'); step(2); };
+const saved = async copy => { await put(copy); stamp(); if (!accounts()) return landed(); if (!sv.open) sv.showModal(); await list('Saved.'); step(2); };
 const out401 = e => { if (e.status === 401) { cfg.me = ''; if (!sv.open) sv.showModal(); step(0); err('Please sign in again.'); return true; } };
 $('save').onclick = () => busy($('save'), async () => {
   await ready; if (!accounts()) { try { await saved(); } catch (e) { toast(e.message); } return; }
