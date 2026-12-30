@@ -141,7 +141,7 @@ function begin(r) { room = r; over = false; tries = 0; count = 0; sentPhoto = ''
 const people = n => n === 1 ? '1 guest is here' : `${n} guests are here`;
 function paint() {
   if (!app.guest) {
-    const on = !!room; $('live').hidden = !on; $('live').textContent = on ? `Live ${count}` : 'Go live'; $('live').setAttribute('aria-label', on ? `Live wheel, ${people(count)}` : 'Go live'); if (!on) return;
+    const on = !!room; $('live').hidden = !on && (!cfg || !!app.look); $('live').classList.toggle('on', on); $('live').textContent = on ? `Live ${count}` : 'Go live'; $('live').setAttribute('aria-label', on ? `Live wheel, ${people(count)}` : 'Go live'); if (!on) return;
     $('lvn').textContent = up() ? `Anyone with this link can watch live. ${count ? people(count) + '.' : 'No guests yet.'}` : 'Reconnecting...'; $('ospin').checked = opts.spin; return;
   }
   const on = up() && !over; document.body.classList.toggle('gspin', opts.spin && on); document.body.classList.toggle('over', over);
@@ -170,6 +170,7 @@ if (id !== null) {
   document.body.classList.add('wait', 'look'); app.preview(true);
   call('share/' + app.sent).then(d => app.load(d.data.s, d.data.photo)).catch(e => { toast(e.message); }).finally(() => document.body.classList.remove('wait'));
 } else if (!app.sent) ready.then(async () => { const r = store(LIVE); if (!r?.key || !cfg) return; try { await call('live/' + r.id); begin(r); paint(); } catch (e) { if (e.status === 404) store(LIVE, null); else begin(r); } });
+ready.then(() => { if (!app.guest) paint(); });
 window.addEventListener('online', () => check()); window.addEventListener('pageshow', () => check());
 document.addEventListener('visibilitychange', () => { if (!document.hidden) check(); });
 }
