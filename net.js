@@ -156,9 +156,8 @@ if (id !== null) {
   app.guest = true; document.body.classList.add('guest'); $('guest').hidden = false; app.preview(true); app.S.entries = ['', '']; app.render(false); document.querySelector('main').after($('guest'));
   const u = (room = { id: /^[a-z0-9]{8}$/.test(id) ? id : '' }) && room.id ? call('live/' + room.id) : Promise.reject(Object.assign(new Error(), { status: 404 }));
   paint(); u.then(() => begin(room)).catch(e => { if (e.status === 404) { over = true; paint(); } else begin(room); });
-} else if (app.look) { // a shared wheel opens ready to spin; it becomes the visitor's own copy when they choose
-  document.body.classList.add('wait'); app.preview(true); const bk = $('back'), pen = bk.innerHTML, say = bk.getAttribute('aria-label'); bk.textContent = 'Make it yours'; bk.className = 'go'; bk.removeAttribute('aria-label'); bk.removeAttribute('title');
-  bk.addEventListener('click', () => { app.look = false; app.render(); bk.innerHTML = pen; bk.className = 'pen'; bk.setAttribute('aria-label', say); bk.title = 'Edit'; }, { once: true });
+} else if (app.look) { // a shared wheel opens ready to spin; only its owner can change it, on their own page
+  document.body.classList.add('wait', 'look'); app.preview(true);
   call('share/' + app.sent).then(d => app.load(d.data.s, d.data.photo)).catch(e => { toast(e.message); }).finally(() => document.body.classList.remove('wait'));
 } else if (!app.sent) ready.then(async () => { const r = store(LIVE); if (!r?.key || !cfg) return; try { await call('live/' + r.id); begin(r); paint(); } catch (e) { if (e.status === 404) store(LIVE, null); else begin(r); } });
 window.addEventListener('online', () => { if (room && !up() && !over) { clearTimeout(retryT); tries = 0; connect(); } });

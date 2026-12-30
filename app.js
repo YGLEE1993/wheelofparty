@@ -220,7 +220,7 @@ const dress1 = t => ({ ...S, ...dress(t), rim: 'auto' });
 onArt = () => { clearTimeout(onArt.t); onArt.t = setTimeout(() => { if (!S) return; panel(); dockArt(); paintPtr(); drawAll(clock()); }, 60); };
 function dock() { $('dock').innerHTML = DOCK.map(([d, n, i]) => `<button data-d="${d}" aria-expanded="${open === d}">${i || '<canvas class="o"></canvas>'}${n}</button>`).join(''); }
 function dockArt() { const [a, c] = document.querySelectorAll('#dock canvas'); if (!a) return; if (S.bg.id === 'photo' && mine) { a.width = a.height = 128; const m = Math.min(mine.img.width, mine.img.height); a.getContext('2d').drawImage(mine.img, (mine.img.width - m) / 2, (mine.img.height - m) / 2, m, m, 0, 0, 128, 128); } else orb(a, byId[S.bg.id] || blendOf(S.bg)); fxThumb(c, S.fx); }
-const preview = on => { document.body.classList.toggle('pv', on); $('back').hidden = !on; if (on) { open = ''; } else open = small.matches ? '' : 'names'; panel(); scrollTo(0, 0); size(); if (!app.guest) (on ? $('back') : document.querySelector('[data-d=prev]')).focus({ preventScroll: true }); };
+const preview = on => { document.body.classList.toggle('pv', on); $('back').hidden = !on || app.guest || app.look; tl.contentEditable = on ? 'false' : 'plaintext-only'; if (on) { open = ''; } else open = small.matches ? '' : 'names'; panel(); scrollTo(0, 0); size(); if (!app.guest && !app.look) (on ? $('back') : document.querySelector('[data-d=prev]')).focus({ preventScroll: true }); };
 
 /* ---------- page ---------- */
 function wins() { $('wins').innerHTML = S.wins.map(w => `<li>${esc(w)}</li>`).join(''); $('nowins').hidden = S.wins.length > 0; }
@@ -299,7 +299,7 @@ pd.oninput = e => {
 const center = f => readFile(f, c => { const k = cv(320, 320), m = Math.min(c.width, c.height); k.getContext('2d').drawImage(c, (c.width - m) / 2, (c.height - m) / 2, m, m, 0, 0, 320, 320); set(s => { s.pic = k.toDataURL('image/jpeg', .86); s.hub = 'photo'; }); });
 $('hf0').onchange = e => { center(e.target.files[0]); e.target.value = ''; };
 pd.onchange = e => { held = false; const t = e.target; if (t.type !== 'file') return dockArt(); const f = t.files[0]; if (t.id === 'hf') center(f); else readFile(f, c => { photo = { ...readPhoto(c), src: c.toDataURL('image/jpeg', .8) }; set(s => Object.assign(s, copy(photo.looks[0].s), { photo: 0 })); }); };
-addEventListener('keydown', e => { if (document.querySelector('dialog[open]')) return; if (app.guest) { if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') spin(); return; } if (e.key === 'Escape' && document.body.classList.contains('hm')) return; if (e.key === 'Escape' && document.body.classList.contains('pv')) preview(false); else if (e.key === 'Escape' && open && open !== 'names') shut(); if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); spin(); } });
+addEventListener('keydown', e => { if (document.querySelector('dialog[open]')) return; if (app.guest || app.look) { if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') spin(); return; } if (e.key === 'Escape' && document.body.classList.contains('hm')) return; if (e.key === 'Escape' && document.body.classList.contains('pv')) preview(false); else if (e.key === 'Escape' && open && open !== 'names') shut(); if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); spin(); } });
 small.onchange = () => { if (!small.matches && !open && !document.body.classList.contains('pv')) open = 'names'; panel(); };
 
 /* ---------- start ---------- */
@@ -348,6 +348,6 @@ Object.defineProperties(app, Object.getOwnPropertyDescriptors({ cover, card, sen
   // shows a wheel that came from the server; src is its background photo, if it has one
   load(s, src) { const go = () => { drawnKey = ''; S = mend(fresh(), copy(s)); if (S.bg.id === 'photo' && !mine) S.bg = { id: 'home' }; if (S.hub === 'photo' && !S.pic) S.hub = 'theme'; delete S.photo; if (S.bg.id === 'custom' && S.bg.pick && !app.guest) toColor(S.bg.pick); photo = null; render(); };
     if (src && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(src) && mine?.src !== src) { const im = new Image(); im.onload = () => { mine = { img: im, src, n: Date.now() }; go(); }; im.onerror = go; im.src = src; } else go(); } }));
-try { app.look = !!sent && !localStorage.getItem(KEY); } catch { app.look = !!sent; } // only looking at a friend's wheel: nothing is kept until they make it theirs
+app.look = !!sent; // a shared wheel is to watch and spin only; nothing here is kept or changed
 window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data);
 }
