@@ -3,7 +3,9 @@
 const $ = id => document.getElementById(id), esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const calm = matchMedia('(prefers-reduced-motion: reduce)'), small = matchMedia('(max-width:900px)');
 // title styles: name, font, weight, width
-const FONTS = [['Classic', 'Archivo', 650, 118], ['Eclectic', 'Gloock', 400], ['Fancy', 'Pinyon Script', 400], ['Digital', 'Bitcount Single', 600], ['Literary', 'Libre Caslon Text', 700], ['Elegant', 'Marcellus SC', 700], ['Simple', 'Inter', 600]];
+// title styles: name, font, weight, and the finer settings that make it look right
+const FONTS = [['Classic', 'Archivo', 650, 'font-stretch:118%'], ['Eclectic', 'Amarante', 400, 'letter-spacing:.005em;-webkit-text-stroke:.022em currentColor'], ['Fancy', 'Pinyon Script', 700, 'letter-spacing:0', 'Snell Roundhand'], ['Digital', 'Bitcount Prop Double', 600, 'letter-spacing:0;font-variation-settings:"ELSH" 100'], ['Literary', 'Libre Baskerville', 700, 'letter-spacing:-.01em'], ['Elegant', 'Montserrat', 600, 'font-variant-caps:small-caps;letter-spacing:.03em'], ['Simple', 'Manrope', 700, 'letter-spacing:-.01em']];
+const face = n => { const [, f, w, more, first] = FONTS.find(x => x[0] === n) || FONTS[0]; return `font-family:${first ? `'${first}',` : ''}'${f}',Archivo,sans-serif;font-weight:${w};${more}`; };
 
 /* ---------- themes ---------- (drawn in themes.js) */
 // one color becomes a blended set: itself, a neighbor on each side, and a light accent
@@ -100,7 +102,7 @@ function fitName() {
   const big = () => { const t = r.getBoundingClientRect(), b = e.getBoundingClientRect(); return t.width > b.width || t.height > 200; }, fit = min => { while (f > min && big()) e.style.fontSize = (f -= 2) + 'px'; };
   if (!/\s/.test(e.textContent)) { e.style.whiteSpace = 'nowrap'; fit(parts.length > 1 ? 38 : 24); e.style.whiteSpace = ''; } fit(24); e.style.overflowWrap = '';
 }
-function winnerLook(i, n) { const f = FONTS.find(x => x[0] === S.font) || FONTS[0], e = $('won'), pic = byId[S.bg.id] && themeThumb(800, 760, byId[S.bg.id], 760); const c = slice(S.wheel, i, n), v = [1, 3, 5].map(k => parseInt(c.slice(k, k + 2), 16)); e.style.setProperty('--wc', Math.max(...v) - Math.min(...v) > 50 ? c : 'transparent'); e.style.backgroundImage = pic ? `url(${pic.toDataURL('image/jpeg', .9)})` : B.kind === 'photo' ? `url(${mine.src})` : mesh(B.c); $('wname').style.cssText = `font-family:"${f[1]}",Archivo,sans-serif;font-weight:${f[2]};font-stretch:${f[3] || 100}%`; }
+function winnerLook(i, n) { const e = $('won'), pic = byId[S.bg.id] && themeThumb(800, 760, byId[S.bg.id], 760); const c = slice(S.wheel, i, n), v = [1, 3, 5].map(k => parseInt(c.slice(k, k + 2), 16)); e.style.setProperty('--wc', Math.max(...v) - Math.min(...v) > 50 ? c : 'transparent'); e.style.backgroundImage = pic ? `url(${pic.toDataURL('image/jpeg', .9)})` : B.kind === 'photo' ? `url(${mine.src})` : mesh(B.c); $('wname').style.cssText = face(S.font); }
 function spin() {
   if (spinning) return; const n = S.entries.length; if (n < 2) return toast('Add at least two names to spin.');
   try { ac ??= new AudioContext(); ac.resume(); } catch { }
@@ -173,7 +175,7 @@ const chips = l => `<div class="chips">${['All', ...l].map(x => `<button data-f=
 const tile = (k, id, name, on) => `<button data-${k}="${esc(id)}" aria-pressed="${!!on}"><canvas class="o"></canvas>${esc(name)}</button>`;
 const objGrid = () => `<div class="grid">${tile('o', 'none', 'Unselect all', !Object.keys(S.obj).length)}${OBJECTS.map(o => tile('o', o.id, o.name, S.obj[o.id])).join('')}</div>`;
 const seg = (k, l, v, x = '') => `<div class="seg">${l.map(([i, n]) => `<button data-${k}="${i}"${x} aria-pressed="${v === i}">${n}</button>`).join('')}</div>`;
-const hubArt = () => S.hub === 'photo' ? `center/cover url(${S.pic})` : S.hub === 'white' || (S.hub === 'theme' && look().mode === 'light') ? '#ffffff' : '#17171a'; // flat, waiting for a photo
+const hubArt = () => S.hub === 'photo' ? `center/cover url(${S.pic})` : S.hub[0] === '#' ? S.hub : look().mode === 'light' ? '#ffffff' : '#17171a'; // flat, waiting for a photo
 const themeBtn = t => `<button data-th="${t.id}" aria-pressed="${S.bg.id === t.id}"><canvas class="o"></canvas>${t.name}</button>`;
 const themeGrid = () => { const own = `<button data-pick="1" aria-pressed="${S.bg.id === 'custom'}"><span class="o" style="${S.bg.id === 'custom' ? 'background-image:' + mesh(S.bg.c) : RAINBOW}"></span>My color</button>`; if (filter !== 'All') return `<div class="grid">${own}${THEMES.filter(t => t.group === filter || t.mode === filter.toLowerCase()).map(themeBtn).join('')}</div>`; return GROUPS.map((k, i) => `<h3>${k}</h3><div class="grid">${i ? '' : own}${THEMES.filter(t => t.group === k).map(themeBtn).join('')}</div>`).join(''); };
 // one tuning box, always the same height, so picking and unpicking never moves the page
@@ -189,9 +191,9 @@ const PANELS = {
   obj: () => objGrid() + tuneBox(),
   fx: () => chips(['Party', 'Cute', 'Soft', 'Seasonal']) + `<div class="grid">${EFFECTS.filter(e => e.id === 'none' || filter === 'All' || e.tag === filter).map(e => tile('e', e.id, e.name, S.fx === e.id)).join('')}</div>`,
   set: () => `<span class="lab">Middle of the wheel</span><div class="mid" style="margin-top:9px"><span class="o" style="background:${hubArt()}"></span><div style="flex:1"><label class="b go" for="hf">${ICON.cam.replace('<svg', '<svg width="20" height="20"')}${S.pic ? 'Change photo' : 'Add a photo'}</label><input class="vis" type="file" id="hf" accept="image/*"><small style="margin-top:7px">Your photo, logo or prize sits here.</small></div></div>
-  <div style="margin-top:12px">${seg('hub', [['theme', 'Auto'], ['black', 'Black'], ['white', 'White'], ...(S.pic ? [['photo', 'Photo']] : [])], S.hub)}</div>
+  <div style="margin-top:12px">${seg('hub', [['theme', 'Auto'], ...(S.pic ? [['photo', 'Photo']] : [])], S.hub).replace(/<\/div>$/, `<button id="hubc" class="pickc" aria-pressed="${S.hub[0] === '#'}"><i style="${S.hub[0] === '#' ? 'background:' + S.hub : RAINBOW}"></i>My color</button></div>`)}</div>
   <div class="sec"><span class="lab">Slice colors</span><div class="sw">${S.wheel.map((c, i) => `<button class="o" style="background-color:${c}" data-wc="${i}" aria-label="Change slice color ${i + 1}"></button>`).join('')}${S.wheel.length < 8 ? '<button id="addc">+ Add</button>' : ''}</div><small>Tap a color to change or remove it.</small></div>
-  <div class="sec six"><span class="lab">Rim and pointer</span>${seg('rim', [['auto', 'Theme'], ['gold', 'Gold'], ['silver', 'Silver'], ['chrome', 'Chrome'], ['black', 'Black'], ['white', 'White']], S.rim)}</div>
+  <div class="sec six"><span class="lab">Rim and pointer</span>${seg('rim', [['auto', 'Theme'], ['gold', 'Gold'], ['silver', 'Silver'], ['chrome', 'Chrome'], ['black', 'Black'], ['white', 'White']], S.rim)}<button id="rimc" class="pickc" aria-pressed="${S.rim[0] === '#'}"><i style="${S.rim[0] === '#' ? 'background:' + S.rim : RAINBOW}"></i>My color</button></div>
   <div class="sec"><span class="lab">Pointer</span>${seg('p', [['arrow', 'Arrow'], ['heart', 'Heart'], ['bolt', 'Bolt']], S.ptr)}</div>
   <div class="sec"><label>Spin time: <span id="sv">${S.secs}</span> seconds<input type="range" id="secs" min="2" max="20" value="${S.secs}"></label><label>Winner message<input type="text" id="msg" maxlength="60" value="${esc(S.msg)}" style="margin-top:6px"></label><button id="snd" aria-pressed="${!!S.sound}">Sound: ${S.sound ? 'on' : 'off'}</button></div>`
 };
@@ -214,10 +216,10 @@ const preview = on => { document.body.classList.toggle('pv', on); $('back').hidd
 /* ---------- page ---------- */
 function wins() { $('wins').innerHTML = S.wins.map(w => `<li>${esc(w)}</li>`).join(''); $('nowins').hidden = S.wins.length > 0; }
 function tabs() { document.querySelectorAll('.tabs button').forEach(b => { const on = b.dataset.tab === tab; b.setAttribute('aria-selected', on); $('t-' + b.dataset.tab).hidden = !on; }); }
-function paintTitle() { const h = $('title'), f = FONTS.find(x => x[0] === S.font) || FONTS[0]; h.style.cssText = `font-family:"${f[1]}",Archivo,sans-serif;font-weight:${f[2]};font-stretch:${f[3] || 100}%`; if (document.activeElement !== h) h.textContent = S.title; fitTitle(); }
+function paintTitle() { const h = $('title'); h.style.cssText = face(S.font); if (document.activeElement !== h) h.textContent = S.title; fitTitle(); }
 function fitTitle() { const h = $('title'); h.style.fontSize = h.style.height = ''; const box = h.clientHeight; let f = parseFloat(getComputedStyle(h).fontSize); h.style.height = 'auto'; while (f > 18 && h.offsetHeight > box) h.style.fontSize = (f -= 1) + 'px'; h.style.height = ''; } // one big line, or two smaller ones; the space it takes never changes
 function render(p = true) {
-  backdrop(); paintTitle(); const fs = $('fonts').scrollLeft; $('fonts').innerHTML = FONTS.map(([n, f, w, x]) => `<button data-font="${n}" aria-pressed="${S.font === n}" style="font-family:'${f}',Archivo;font-weight:${w};font-stretch:${x || 100}%">${n}</button>`).join(''); $('fonts').scrollLeft = fs;
+  backdrop(); paintTitle(); const fs = $('fonts').scrollLeft; $('fonts').innerHTML = FONTS.map(([n]) => `<button data-font="${n}" aria-pressed="${S.font === n}" style="${esc(face(n))}">${n}</button>`).join(''); $('fonts').scrollLeft = fs;
   names();
   paintPtr(); const h = $('hub'); h.style.background = hubArt(); h.classList.toggle('plain', S.hub !== 'photo'); $('addp').innerHTML = ICON.cam + (S.hub === 'photo' ? 'Change' : 'Add photo');
   tabs(); wins(); dockArt(); if (p) panel(); keep(); if (W) drawAll(clock());
@@ -240,7 +242,6 @@ $('sort').onclick = () => set(s => s.entries.sort((a, b) => a.localeCompare(b)),
 document.querySelector('.tabs').onclick = e => { if (e.target.dataset.tab) { tab = e.target.dataset.tab; tabs(); } };
 $('undo').onclick = () => { if (spinning || !past.length) return; S = JSON.parse(past.pop()); $('undo').disabled = !past.length; render(); };
 $('new').onclick = () => { photo = null; picking = false; set(s => { for (const k in s) delete s[k]; Object.assign(s, fresh()); }); app.fresh?.(); $('won').hidden = true; tl.focus(); };
-$('adfree').onclick = e => { const on = $('ad').hidden = !$('ad').hidden; e.target.setAttribute('aria-pressed', on); e.target.textContent = on ? 'Show ads again' : 'See the ad-free view'; };
 $('back').onclick = () => preview(false);
 const shut = () => { picking = false; open = small.matches ? '' : 'names'; panel(); };
 $('dock').onclick = e => { const b = e.target.closest('button'); if (!b) return; const d = b.dataset.d; if (d === 'prev') return preview(true); if (open === d) return shut(); open = d; filter = 'All'; chipX = 0; picking = false; $('panel').scrollTop = 0; panel(); };
@@ -254,6 +255,8 @@ pd.onclick = e => {
   else if (d.look) set(s => { Object.assign(s, copy(photo.looks[d.look].s), { photo: +d.look }); }); else if (d.p) set(s => { s.ptr = d.p; }); else if (d.rim) set(s => { s.rim = d.rim; s.rimOwn = 1; }); else if (d.hub) set(s => { s.hub = d.hub; });
   else if (b.id === 'usebg') { mine = { img: photo.img, src: photo.src, n: Date.now() }; drawnKey = ''; set(s => { s.bg = { id: 'photo', c: ['#121014', ...photo.pal, '#ffffff', '#ffffff'].slice(0, 4) }; }); } else if (b.id === 'snd') set(s => { s.sound = s.sound ? 0 : 1; });
   else if (b.id === 'addc') { set(s => { s.wheel.push(lite(s.wheel[0], .4)); s.ownColors = 1; }); editSlice(S.wheel.length - 1); } else if (d.wc) editSlice(+d.wc);
+  else if (b.id === 'rimc') { if (S.rim[0] !== '#') set(s => { s.rim = vivid(s.wheel); s.rimOwn = 1; }); pickColor(document.querySelector('#rimc i'), S.rim, c => { S.rim = c; S.rimOwn = 1; }); }
+  else if (b.id === 'hubc') { if (S.hub[0] !== '#') set(s => { s.hub = vivid(s.wheel); }); pickColor(document.querySelector('#hubc i'), S.hub, c => { S.hub = c; $('hub').style.background = document.querySelector('.mid .o').style.background = c; $('hub').classList.add('plain'); }); }
   else if (b.id === 'exact') pickColor(b, S.bg.pick, c => { S.bg = toColor(c); $('big').style.backgroundImage = mesh(S.bg.c); backdrop(); });
   else if (d.set) set(s => { s.obj[d.ob].length = 2; s.obj[d.ob][2] = SETS[d.set] || d.set; }); else if (d.own) set(s => { const o = s.obj[d.own], f = o[2] || OBJECTS.find(x => x.id === d.own).fin; if (o[3]) o.length = 3; else { o[2] = Array.isArray(f) ? [...f] : f === 'gold' ? ['#f0c56a', '#d99a1e'] : pastel(s.wheel).slice(0, 5); o[3] = 1; } });
   else if (d.oc) editObj(d.ob, +d.oc); else if (d.oa) { set(s => { const l = s.obj[d.oa][2]; l.push(lite(l[0], .4)); }); editObj(d.oa, S.obj[d.oa][2].length - 1); }
@@ -272,7 +275,7 @@ function pickColor(at, start, on, del) {
   const out = x => { if (!e.contains(x.target)) cpOff(); }, esc = x => { if (x.key === 'Escape') { x.stopPropagation(); cpOff(); at.focus?.(); } };
   cpOff = () => { cpOff = null; e.hidden = true; document.removeEventListener('pointerdown', out, true); document.removeEventListener('keydown', esc, true); if (!saved) { past.pop(); $('undo').disabled = !past.length; } else render(); };
   $('cpdel').hidden = !del; $('cpdel').onclick = () => { saved = true; del(); cpOff(); }; $('cpok').onclick = () => cpOff();
-  e.hidden = false; hx.blur(); paint(false); const a = at.getBoundingClientRect(), p = $('panel').getBoundingClientRect(), w = e.offsetWidth, t = e.offsetHeight; e.style.left = Math.max(10, Math.min(innerWidth - w - 10, p.left + (p.width - w) / 2)) + 'px'; e.style.top = Math.max(10, a.bottom + 10 + t < innerHeight ? a.bottom + 10 : a.top - t - 10) + 'px';
+  e.hidden = false; hx.blur(); paint(false); const a = at.getBoundingClientRect(), p = $('panel').getBoundingClientRect(), w = e.offsetWidth, t = e.offsetHeight; e.style.left = Math.max(10, Math.min(innerWidth - w - 10, p.left + (p.width - w) / 2)) + 'px'; e.style.top = Math.max(10, Math.min(innerHeight - t - 10, a.bottom + 10 + t < innerHeight ? a.bottom + 10 : a.top - t - 10)) + 'px';
   document.addEventListener('pointerdown', out, true); document.addEventListener('keydown', esc, true); sv.focus({ preventScroll: true });
 }
 const editSlice = i => pickColor(document.querySelector(`[data-wc="${i}"]`), S.wheel[i], c => { S.wheel[i] = c; S.ownColors = 1; }, S.wheel.length > 2 ? () => { S.wheel.splice(i, 1); S.ownColors = 1; } : null);
@@ -300,7 +303,7 @@ const mend = (f, s) => {
   for (const k in o.obj) { const v = o.obj[k]; if (!Array.isArray(v)) continue; const fin = Array.isArray(v[2]) ? v[2].filter(color).slice(0, 6) : ['gold', 'chrome', 'color'].includes(v[2]) ? v[2] : undefined; o.obj[k] = [num(v[0], 1, 5, 2), num(v[1], .6, 1.8, 1), ...(fin?.length ? [fin, ...(v[3] ? [1] : [])] : [])]; }
   o.entries = o.entries.filter(x => typeof x === 'string').slice(0, 2000); o.wins = o.wins.filter(x => typeof x === 'string'); if (o.wheel.length < 2 || !o.wheel.every(c => /^#[0-9a-f]{6}$/i.test(c))) o.wheel = f.wheel;
   if (!o.bg || !(byId[o.bg.id] || o.bg.c?.length === 4)) { o.bg = f.bg; o.wheel = f.wheel; o.obj = f.obj; o.fx = f.fx; } o.obj = Object.fromEntries(Object.entries(o.obj).filter(([k, v]) => OBJECTS.some(x => x.id === k) && Array.isArray(v)));
-  if (!(RIMS[o.rim] || LEAF[o.rim]) || (o.rim === 'chrome' && !o.rimOwn)) o.rim = f.rim; if (!['arrow', 'heart', 'bolt'].includes(o.ptr)) o.ptr = f.ptr; if (!['theme', 'black', 'white', 'photo'].includes(o.hub)) o.hub = f.hub; if (!FONTS.some(x => x[0] === o.font)) o.font = f.font; if (!EFFECTS.some(x => x.id === o.fx)) o.fx = f.fx;
+  if (!(RIMS[o.rim] || LEAF[o.rim] || color(o.rim)) || (o.rim === 'chrome' && !o.rimOwn)) o.rim = f.rim; if (!['arrow', 'heart', 'bolt'].includes(o.ptr)) o.ptr = f.ptr; o.hub = { black: '#17171a', white: '#ffffff' }[o.hub] || o.hub; if (!['theme', 'photo'].includes(o.hub) && !color(o.hub)) o.hub = f.hub; if (!FONTS.some(x => x[0] === o.font)) o.font = f.font; if (!EFFECTS.some(x => x.id === o.fx)) o.fx = f.fx;
   return o;
 };
 const start = d => {

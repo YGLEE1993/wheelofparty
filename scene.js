@@ -156,9 +156,10 @@ const tone = (l, v) => { v = Math.max(0, Math.min(.9999, v)) * (l.length - 1); c
 const SHEEN = [.95, .74, .5, .3, .46, .66, .52, .28, .2, .42, .98, .7, .44, .3, .5, .72, .56, .34, .24, .5, .95]; // light and dark around a turned metal ring
 const one = c => Array.isArray(c) ? c[0] : c;
 function rimOf(S) {
+  if (S.rim[0] === '#') { const c = S.rim; return { m: 'metal', cols: [dark(c, .8), dark(c, .52), dark(c, .22), c, lite(c, .4), lite(c, .78), lite(c, .96)] }; } // your own color, as polished metal
   if (LEAF[S.rim]) return { m: 'metal', cols: LEAF[S.rim] };
   if (RIMS[S.rim]) return { stops: RIMS[S.rim], tint: { gold: '#d99a1e', black: '#26262b', white: '#eceaf0' }[S.rim] };
-  const b = byId[S.bg.id] || S.bg, day = b.mode === 'light', c = b.c || S.wheel; if (b.id === 'home') return { m: 'metal', cols: LEAF.silver }; if (b.id === 'chrome') return { stops: RIMS.chrome };
+  const b = byId[S.bg.id] || S.bg, day = b.mode === 'light', c = b.c || S.wheel; if (b.kind === 'home' || b.kind === 'lights') return { m: 'metal', cols: LEAF.silver }; if (b.id === 'chrome') return { stops: RIMS.chrome };
   const m = b.id === 'candlelight' ? 'wax' : STUFF[b.kind] || 'glass';
   const cols = m === 'wax' ? ['#f7a3ac', '#fff1e0'] : m === 'bulbs' ? ['#4a1512', '#ffd58a'] : m === 'cord' ? [c[0], c[1]] : m === 'mirror' ? ['#8f9ac8', '#f4f6ff', '#f0b3dc'] : m === 'foil' ? [c[1], c[3], c[0]] : m === 'glitter' ? [b.kind === 'stars' ? '#33408c' : c[1], c[3], c[2]] : m === 'satin' ? [day ? c[1] : lite(c[1], .1), c[2]] : m === 'paper' ? (b.art?.s === 'chains' ? b.art.cols : [b.art ? one(b.art.cols[0]) : c[day ? 2 : 1]]) : [day ? c[1] : lite(c[2], .08)];
   return { m, cols };

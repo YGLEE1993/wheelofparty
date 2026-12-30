@@ -11,6 +11,12 @@ float aa(float d,float w){return clamp(.5-d/w,0.,1.);}
 const KIND = {
   home: `vec2 v=u;v.x+=.12*(n(vec2(u.x*1.8+t*.035,u.y*2.+t*.02))-.5);vec3 k=mix(c1,c2,smoothstep(.34,.12,v.x)*.9+.55*smoothstep(.72,.95,v.x));k=mix(k,c3,exp(-pow((v.x-.56-.05*sin(t*.06))*4.6,2.)));vec2 o=(u-vec2(.02+.04*sin(t*.05),.66))*vec2(2.6,3.2);k=mix(k,lA,.8*exp(-dot(o,o)));
    float y=u.y+.16*(n(vec2(u.x*2.4-t*.03,t*.04))-.5);c=mix(c0,k,pow(smoothstep(.3,1.12,y),1.35));`,
+  // the opening look: slow colored stage lights with printed dots and fine lines drifting through them
+  lights: `vec2 k=R/min(R.x,R.y),v=p+.22*(vec2(n(p*1.3+t*.04),n(p*1.3+9.-t*.035))-.5),o;c=mix(c0,c1,.12+.8*smoothstep(.3,.8,n(v*1.25+vec2(t*.03,3.))));
+   o=v-(vec2(.1+.05*sin(t*.07),.98)-.5)*k;c=mix(c,c2,.8*exp(-dot(o,o)*3.4));o=v-(vec2(.44+.05*cos(t*.06),.2+.06*sin(t*.08))-.5)*k;c=mix(c,mix(c2,c3,.7),.85*exp(-dot(o,o)*4.6));o=v-(vec2(.41+.04*cos(t*.06),.3)-.5)*k;c=mix(c,lC,.55*exp(-dot(o,o)*17.));
+   o=v-(vec2(.93,.56+.07*sin(t*.05))-.5)*k;c=mix(c,lA,.72*exp(-dot(o,o)*7.));o=v-(vec2(.68,.02)-.5)*k;c=mix(c,c2,.6*exp(-dot(o,o)*5.));o=v-(vec2(.72+.04*sin(t*.06),.95)-.5)*k;c=mix(c,c1*1.25,.7*exp(-dot(o,o)*6.));c*=.62+.6*n(v*1.7+vec2(5.,t*.03));
+   for(int i=0;i<6;i++){float j=float(i);vec2 b=(h2(vec2(j,4.))-.5)*k*1.05+.03*vec2(sin(t*.09+j*2.),cos(t*.07+j));float r=.05+.075*h(vec2(j,9.)),d=length(p-b);c+=mix(c3,lA,h(vec2(j,2.)))*.1*smoothstep(r,r*.8,d)*(.6+.4*smoothstep(r*.3,r,d));}
+   float fine=smoothstep(.35,.8,S),m=smoothstep(.42,.68,n(v*1.5+vec2(21.,t*.02)))*fine,l=.5+.5*sin((q.x*.5+q.y+46.*sin(q.x/330.+t*.03)+30.*sin(q.y/260.))/2.3);c*=1.-.42*m*l;m=smoothstep(.46,.7,n(v*1.6+vec2(-t*.02,44.)))*fine;c*=mix(1.,.66+.62*smoothstep(.42,.2,length(fract(q/7.)-.5)),m);g=1.4;`,
   photo: `float k=(R.x/R.y)/(I.x/I.y);vec2 s=k>1.?vec2(1.,1./k):vec2(k,1.);vec2 z=(u-.5)*s/(1.05+.02*sin(t*.09))+.5;c=texture2D(x,vec2(z.x,1.-z.y)).rgb;`,
   mesh: `vec2 v=u-.5;v+=.1*(vec2(n(v*2.2+t*.05),n(v*2.2+9.-t*.04))-.5);c=c0;float k=a.x;
    vec2 o=vec2(.3+.14*sin(t*.11),.3+.12*cos(t*.09));c=mix(c,c1,exp(-dot(v-o,v-o)*k));
@@ -131,11 +137,12 @@ const SCENE = {
 };
 
 /* id, name, kind, light or dark, group, four colors, wheel colors, settings, motif */
-const LIT = { home: 0, stripe: .42, foil: .5, groovy: .3, hills: .6, mesh: 0, photo: 0, lava: 0, aurora: .3, stars: .5, drape: .55, silk: .6, disco: .5, bokeh: .3, clouds: .25, holo: .3, water: .6 };
+const LIT = { home: 0, lights: 0, stripe: .42, foil: .5, groovy: .3, hills: .6, mesh: 0, photo: 0, lava: 0, aurora: .3, stars: .5, drape: .55, silk: .6, disco: .5, bokeh: .3, clouds: .25, holo: .3, water: .6 };
 const T = (id, name, kind, mode, group, c, wheel, a = [6, 0, 0, 0], art, dim = 1, light) => ({ id, name, kind, mode, group, c: c.split(' ').map(x => '#' + x), wheel: wheel.split(' ').map(x => '#' + x), a, art, dim, light: (light || (mode === 'light' ? 'ffc2ec c3d0ff fff0b8' : 'ff4f9a 5a4dff ff9d4a')).split(' ').map(x => '#' + x), lit: LIT[kind] ?? .85 });
 const GROUPS = ['Party', 'Glow', 'Fabric', 'Shine', 'Cute', 'Nature', 'Holidays'];
 const THEMES = [
-  T('home', 'Nightfall', 'home', 'dark', 'Glow', '0f0f11 5b66e0 8a3fe6 c4607f', '6d4fe3 f3f0fb c4607f 26243a 5f86ee', [0, 0, 0, 0], undefined, 1, '3f93b8 5b66e0 c4607f'),
+  T('home', 'After hours', 'lights', 'dark', 'Glow', '05051f 1b1fb4 7a24c8 e83f9f', '5a40ee f4f0ff e44a9f 17163c 2c86b4', [0, 0, 0, 0], undefined, 1, '1c8196 7a24c8 ff9a6e'),
+  T('nightfall', 'Nightfall', 'home', 'dark', 'Glow', '0f0f11 5b66e0 8a3fe6 c4607f', '6d4fe3 f3f0fb c4607f 26243a 5f86ee', [0, 0, 0, 0], undefined, 1, '3f93b8 5b66e0 c4607f'),
   T('paperchain', 'Paper chains', 'collage', 'dark', 'Party', '2a0f0c 9a4a1c ffffff 000000', 'e4433f fff0d8 f3b53a 4f9d8c e8588a', [2, 0, 0, 0], { s: 'chains', cols: PARTY }, 1, 'ff7a2e e0406a ffc05a'),
   T('paperparty', 'Paper party', 'collage', 'light', 'Party', 'f3e6d2 fff8ec ffffff 000000', 'f07f8a fffaf0 ffd27a 9ccfbe c3b2f0', [0, 0, 0, 0], { s: 'chains', cols: SOFT, lite: 1 }),
   T('candlelight', 'Birthday candles', 'collage', 'dark', 'Party', '2c2422 5e514b c8641e 000000', 'f58aa0 fff3e0 f3b53a 5fbfa6 c3b2f0', [3, 0, 0, 0], { s: 'candles', cols: ['#f58a90', '#f3b53a', '#6fcab0', '#f5814a', '#c3b2f0', '#c5dc7a', '#f7a8c4', '#8fc4e8'] }, 1, 'ff8a2e ff5a4a ffc05a'),
