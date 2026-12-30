@@ -68,7 +68,8 @@ async function upload() { // the same wheel keeps the same link
   await ready; if (cfg) { const m = made, r = await call('share', 'POST', { ...p, card: await b64(blob) }); m.id = r.id; m.url = new URL('w/' + r.id, API).href; } return made;
 }
 $('share').onclick = () => busy($('share'), async () => {
-  if (app.spinning) return; const n = ++making; $('shsay').textContent = 'Making your link...'; for (const i of ['shgo', 'shcopy', 'shpic', 'shlive']) $(i).disabled = true; $('shgo').hidden = !navigator.share;
+  if (app.spinning) return; if (room) return sheet(); const n = ++making; // while live, the live link is the one to send
+  $('shsay').textContent = 'Making your link...'; for (const i of ['shgo', 'shcopy', 'shpic', 'shlive']) $(i).disabled = true; $('shgo').hidden = !navigator.share;
   try { const c = await app.card(), i = $('shimg'); i.width = c.width; i.height = c.height; i.getContext('2d').drawImage(c, 0, 0); if (!sh.open) sh.showModal(); } catch (e) { console.error(e); return toast('The picture could not be made. Please try again.'); }
   let m = null; try { m = await upload(); } catch (e) { if (n === making) $('shsay').textContent = e.message; } if (n !== making) return; const ok = !!m?.url; $('shpic').disabled = !made?.blob; $('shgo').disabled = $('shcopy').disabled = $('shlive').disabled = !ok; if (m) $('shsay').textContent = ok ? 'This is what friends see when you text it.' : 'Links are not ready on this copy of the site. You can still save the picture.';
 });
@@ -94,11 +95,19 @@ $('svout').onclick = e => busy(e.target, async () => { try { await call('signout
 $('svback').onclick = () => step(0); $('svx').onclick = () => sv.close(); app.fresh = () => store(NOW, null);
 
 /* ---------- live ---------- */
-let ws, room = null, opts = { join: false, spin: false }, count = 0, hostHere = true, skew = 0, best = 1e9, tries = 0, over = false, late = null, timer, wait = [], pingT, retryT, sentPhoto = '';
+let ws, room = null, opts = { join: false, spin: false }, count = 0, hostHere = true, skew = 0, best = 1e9, tries = 0, over = false, late = null, timer, wait = [], pingT, retryT, sentPhoto = '', heard = 0, dialed = 0, asked = 0;
 const gid = store('wop-guest') || (() => { const g = [...crypto.getRandomValues(new Uint8Array(12))].map(b => b.toString(16).padStart(2, '0')).join(''); store('wop-guest', g); return g; })();
 const send = m => ws?.readyState === 1 && (ws.send(JSON.stringify(m)), true), up = () => ws?.readyState === 1;
 const link = () => new URL((room.card ? 'w/' + room.card : '') + '?live=' + room.id, API).href;
 const ping = () => send({ t: 'ping', c: performance.now() });
+// a phone can drop the connection without a word while the page is in the background, so ask, and connect again if nothing answers
+const redial = () => { clearTimeout(retryT); tries = 0; const old = ws; ws = null; try { old?.close(); } catch { } connect(); };
+function check(ms = 2500) {
+  if (!room || over) return; if (ws?.readyState === 0 && performance.now() - dialed < 6000) return; if (!up()) return redial();
+  const me = ws, was = heard; ping(); setTimeout(() => { if (me === ws && was === heard && room && !over) redial(); }, ms);
+}
+// a spin that got no answer is asked again as soon as the connection is back
+function askSpin() { const mine = asked = performance.now(); if (up()) { push(); send({ t: 'spin' }); } check(1500); setTimeout(() => { if (asked === mine) { asked = 0; toast('No connection right now. Please try again.'); } }, 9000); }
 // the wheel, sent to the room shortly after each change
 const push = () => { clearTimeout(timer); timer = 0; if (!room?.key || !up()) return; if (app.photo !== sentPhoto) { sentPhoto = app.photo; send({ t: 'photo', src: sentPhoto }); } send({ t: 'state', s: { ...app.S }, ack: room.seq || 0 }); };
 const later = () => { if (room?.key && !app.spinning) { clearTimeout(timer); timer = setTimeout(push, 250); } };
@@ -110,8 +119,9 @@ function turn(d) {
 }
 let photo = ''; const show = s => { if (app.spinning) { late = { s, photo }; return; } app.load(s, photo); paint(); };
 function got(m) {
+  heard++; if (m.t === 'spin' || m.t === 'no' || (m.t === 'hello' && m.spin)) asked = 0;
   if (m.t === 'pong') { const now = performance.now(), rtt = now - m.c; if (rtt < best) { best = rtt; skew = m.now + rtt / 2 - Date.now(); } }
-  else if (m.t === 'hello') { tries = 0; best = 1e9; skew = m.now - Date.now(); opts = m.opts; for (let i = 0; i < 5; i++) setTimeout(ping, i * 120); if (room.key) { sentPhoto = m.photo; push(); } else { photo = m.photo; if (m.s) show(m.s); } if (m.spin) turn(m.spin); paint(); }
+  else if (m.t === 'hello') { tries = 0; best = 1e9; skew = m.now - Date.now(); opts = m.opts; for (let i = 0; i < 5; i++) setTimeout(ping, i * 120); if (room.key) { sentPhoto = m.photo; push(); } else { photo = m.photo; if (m.s) show(m.s); } if (m.spin) turn(m.spin); else if (asked) send({ t: 'spin' }); paint(); }
   else if (m.t === 'state' && !room.key) show(m.s); else if (m.t === 'photo' && !room.key) { photo = m.src; }
   else if (m.t === 'count') { count = m.n; hostHere = m.host; paint(); } else if (m.t === 'opts') { opts = m.opts; paint(); }
   else if (m.t === 'spin') { if (app.spinning) wait.push(() => turn(m)); else turn(m); }
@@ -119,15 +129,15 @@ function got(m) {
   else if (m.t === 'end') stop(true);
 }
 function connect() {
-  const u = new URL(`api/live/${room.id}/ws`, API); u.protocol = u.protocol.replace('http', 'ws'); const me = ws = new WebSocket(u);
-  me.onopen = () => { send({ t: 'hi', gid, ...(room.key ? { key: room.key } : {}) }); clearInterval(pingT); pingT = setInterval(ping, 40000); }; me.onmessage = e => { if (me === ws) try { got(JSON.parse(e.data)); } catch (x) { console.error(x); } };
+  const u = new URL(`api/live/${room.id}/ws`, API); u.protocol = u.protocol.replace('http', 'ws'); dialed = performance.now(); const me = ws = new WebSocket(u);
+  me.onopen = () => { send({ t: 'hi', gid, ...(room.key ? { key: room.key } : {}) }); clearInterval(pingT); pingT = setInterval(() => check(), 25000); }; me.onmessage = e => { if (me === ws) try { got(JSON.parse(e.data)); } catch (x) { console.error(x); } };
   me.onclose = e => { if (me !== ws || over || !room) return; clearInterval(pingT); if (e.code === 4001) { stop(false); return toast('This live wheel is now open in another tab.'); } paint(); clearTimeout(retryT); retryT = setTimeout(async () => { if (!room || over) return; let gone = false; try { await call('live/' + room.id); } catch (x) { gone = x.status === 404; } gone ? stop(true) : connect(); }, Math.min(8000, 400 * 2 ** tries++)); };
 }
 function stop(ended) {
   over = true; clearTimeout(retryT); clearTimeout(timer); clearInterval(pingT); const host = !!room?.key, w = ws; ws = null; try { w?.close(); } catch { }
   if (host) { if (ended) store(LIVE, null); room = null; app.live = null; if ($('liver').open) $('liver').close(); if (ended) toast('The live wheel has ended.'); } paint();
 }
-function begin(r) { room = r; over = false; tries = 0; count = 0; sentPhoto = ''; app.live = { spin() { if (!up()) return toast('Reconnecting to your live wheel. Try again in a moment.'); push(); send({ t: 'spin' }); } }; app.changed = room.key ? later : null; connect(); }
+function begin(r) { room = r; over = false; tries = 0; count = 0; sentPhoto = ''; app.live = { spin: askSpin }; app.changed = room.key ? later : null; connect(); }
 const people = n => n === 1 ? '1 guest is here' : `${n} guests are here`;
 function paint() {
   if (!app.guest) {
@@ -160,5 +170,6 @@ if (id !== null) {
   document.body.classList.add('wait', 'look'); app.preview(true);
   call('share/' + app.sent).then(d => app.load(d.data.s, d.data.photo)).catch(e => { toast(e.message); }).finally(() => document.body.classList.remove('wait'));
 } else if (!app.sent) ready.then(async () => { const r = store(LIVE); if (!r?.key || !cfg) return; try { await call('live/' + r.id); begin(r); paint(); } catch (e) { if (e.status === 404) store(LIVE, null); else begin(r); } });
-window.addEventListener('online', () => { if (room && !up() && !over) { clearTimeout(retryT); tries = 0; connect(); } });
+window.addEventListener('online', () => check()); window.addEventListener('pageshow', () => check());
+document.addEventListener('visibilitychange', () => { if (!document.hidden) check(); });
 }
