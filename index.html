@@ -31,7 +31,7 @@ main{position:relative;display:grid;grid-template-columns:minmax(0,1fr) 364px;ga
 .stage{display:grid;justify-items:center;align-content:start;gap:44px}
 .name{width:min(100%,720px);padding:14px 0 0;text-align:center;position:relative;z-index:4}
 h1{font-size:clamp(40px,5vw,76px);height:clamp(54px,6.200vw,94px);line-height:1.06;align-content:center;text-wrap:balance;overflow-wrap:anywhere;margin:0 0 18px;padding:0 16px;border-radius:16px;cursor:text;font-weight:400;letter-spacing:-.025em;text-shadow:0 2px 26px var(--glow),0 0 4px var(--glow)}
-h1:empty::before{content:"Untitled Wheel"}h1:hover{background:var(--btn)}h1:focus-visible{outline:2px solid var(--line);outline-offset:-2px;background:var(--btn)}
+h1:empty::before{content:"Untitled Wheel"}h1:empty:focus::before{content:"\200b"}h1:hover{background:var(--btn)}h1:focus-visible{outline:2px solid var(--line);outline-offset:-2px;background:var(--btn)}
 .fonts{display:flex;gap:6px;overflow-x:auto;padding:2px;scrollbar-width:none;justify-content:safe center}
 .fonts button{flex:none;font-size:17px;line-height:1;padding:4px 15px;white-space:nowrap;background:var(--pill)}.fonts button:hover{background:var(--hov)}
 .fonts button[aria-pressed=true]{background:var(--sel);border-color:var(--ring)}
