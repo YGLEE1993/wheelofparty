@@ -354,6 +354,9 @@ const cover = d => { const s = d?.s; if (!s?.bg) return null; const t = byId[s.b
 // what net.js may use
 Object.defineProperties(app, Object.getOwnPropertyDescriptors({ cover, card, sent, get S() { return S; }, get spinning() { return spinning; }, set, toast, render, preview, turn, get photo() { return S.bg.id === 'photo' && mine ? mine.src : ''; },
   // shows a wheel that came from the server; src is its background photo, if it has one
+  // is this the same wheel? Winners do not count, so spinning is not an edit. With nothing given, it means a new wheel nobody touched
+  same(a, b) { const plain = s => { const m = mend(fresh(), copy(s || fresh())); for (const k of ['wins', 'photo', 'typedT', 'typedE', 'rimOwn']) delete m[k]; return JSON.stringify(Object.entries(m).sort((x, y) => x[0] < y[0] ? -1 : 1)); }; return plain(a) === plain(b); },
+  blank() { photo = null; picking = false; set(s => { for (const k in s) delete s[k]; Object.assign(s, fresh()); }); },
   load(s, src) { const go = () => { drawnKey = ''; S = mend(fresh(), copy(s)); if (S.bg.id === 'photo' && !mine) S.bg = { id: 'home' }; if (S.hub === 'photo' && !S.pic) S.hub = 'theme'; delete S.photo; if (S.bg.id === 'custom' && S.bg.pick && !app.guest) toColor(S.bg.pick); photo = null; render(); };
     if (src && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(src) && mine?.src !== src) { const im = new Image(); im.onload = () => { mine = { img: im, src, n: Date.now() }; go(); }; im.onerror = go; im.src = src; } else go(); } }));
 app.look = !!sent; // a shared wheel is to watch and spin only; nothing here is kept or changed
